@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RadarClientes PRO — Versão de Teste</title>
+  <!-- Biblioteca gratuita SheetJS para ler .xlsx e .xls direto no navegador (CSV funciona mesmo sem internet) -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --navy: #1e293b;
+      --navy-2: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --sub: #64748b;
+      --border: #e2e8f0;
+      --st1: #15803d; --st1-bg: #dcfce7;
+      --st2: #a16207; --st2-bg: #fef9c3;
+      --st3: #c2410c; --st3-bg: #ffedd5;
+      --st4: #b91c1c; --st4-bg: #fee2e2;
+      --whats: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.45;
+    }
+
+    /* Topo Executivo */
+    header {
+      background: linear-gradient(135deg, var(--navy-2), var(--navy));
+      color: #fff; padding: 14px 24px; position: sticky; top: 0; z-index: 40;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.18);
+    }
+    .hdr-inner {
+      max-width: 1320px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex; align-items: center; justify-content: center; font-size: 19px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+    }
+    .brand-title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    .badge-lifetime {
+      background: rgba(59, 130, 246, 0.22); border: 1px solid rgba(147, 197, 253, 0.35);
+      color: #bfdbfe; font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 600;
+    }
+    .brand-sub { font-size: 11.5px; color: #94a3b8; cursor: pointer; }
+    .brand-sub:hover { color: #fff; text-decoration: underline; }
+
+    .hdr-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    button, .btn {
+      cursor: pointer; border: 0; border-radius: 9px; padding: 9px 14px;
+      font: 600 13px inherit; display: inline-flex; align-items: center; gap: 6px;
+      transition: all 0.15s ease; text-decoration: none; white-space: nowrap;
+    }
+    .btn-primary { background: var(--accent); color: #fff; box-shadow: 0 2px 8px rgba(37,99,235,0.28); }
+    .btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .btn-ghost { background: rgba(255,255,255,0.08); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.16); }
+    .btn-ghost:hover { background: rgba(255,255,255,0.16); color: #fff; }
+    .btn-help { background: #fbbf24; color: #0f172a; }
+    .btn-help:hover { background: #f59e0b; }
+    .btn-sec { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .btn-sec:hover { background: #f8fafc; border-color: #cbd5e1; }
+    .btn-whats { background: var(--whats); color: #fff; padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-whats:hover { filter: brightness(0.93); }
+    .btn-mail { background: #334155; color: #fff; padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-mail:hover { background: #1e293b; }
+    .btn-mini { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .wrap { max-width: 1320px; margin: 20px auto 40px; padding: 0 18px; }
+
+    /* Faixa Privacidade / Status Local */
+    .trust-bar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      background: #fff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 16px; margin-bottom: 18px; font-size: 12.5px; color: var(--sub);
+    }
+    .trust-left { display: flex; align-items: center; gap: 8px; }
+    .trust-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .dot-ok { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; box-shadow: 0 0 0 3px rgba(22,163,74,0.18); }
+    .clean-counter {
+      cursor: pointer; font-size: 11.5px; font-weight: 600; color: #475569;
+      background: #f8fafc; border: 1px dashed #cbd5e1; border-radius: 999px; padding: 3px 10px;
+    }
+    .clean-counter:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* KPIs Clicáveis */
+    .kpis {
+      display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap: 12px; margin-bottom: 12px;
+    }
+    @media (max-width: 1024px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpis { grid-template-columns: 1fr; } }
+
+    .kpi {
+      background: var(--card); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 16px 18px; box-shadow: 0 4px 16px rgba(15,23,42,0.04);
+      cursor: pointer; transition: all 0.16s ease; position: relative; overflow: hidden;
+    }
+    .kpi:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15,23,42,0.08); }
+    .kpi.active-filter { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
+    .kpi.danger-card {
+      background: linear-gradient(135deg, #fff5f5 0%, #ffffff 70%);
+      border-left: 4px solid #dc2626;
+    }
+    .kpi-lbl { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--sub); display: flex; justify-content: space-between; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin: 6px 0 3px; color: var(--navy-2); letter-spacing: -0.02em; }
+    .kpi.danger-card .kpi-val { color: #b91c1c; }
+    .kpi-sub { font-size: 12px; color: var(--sub); }
+
+    /* Pílulas de inteligência (pedido em aberto, órfã, prospecção, ABC) */
+    .insights { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .ins-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+      background: #fff; border: 1.5px solid var(--border); font-size: 12.5px; font-weight: 600;
+      color: var(--navy); cursor: pointer; transition: all 0.15s;
+    }
+    .ins-pill:hover { border-color: #94a3b8; }
+    .ins-pill.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-hover); }
+    .ins-pill b { font-weight: 800; }
+
+    /* Cards Padrão */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px 22px; box-shadow: 0 6px 24px rgba(15,23,42,0.04); margin-bottom: 18px;
+    }
+    .card-hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-hdr h2 { font-size: 16px; color: var(--navy); font-weight: 700; }
+
+    /* Filtros */
+    .filters-grid {
+      display: grid; grid-template-columns: 2fr 1.1fr 0.8fr 1fr 1fr auto; gap: 10px; align-items: end;
+    }
+    @media (max-width: 1000px) { .filters-grid { grid-template-columns: 1fr 1fr; } }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--sub); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 9px;
+      font: inherit; color: var(--text); background: #fff; transition: border-color 0.15s;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    input[type="checkbox"] { width: 18px; height: 18px; padding: 0; accent-color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+    /* Pílulas rápidas de clientes achados na busca */
+    .quick-hits { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .hit-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 8px 5px 12px;
+      border: 1px solid var(--border); border-radius: 999px; background: #f8fafc; font-size: 12.5px;
+    }
+
+    /* Régua colapsável */
+    .regua-bar {
+      margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .regua-inputs { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 12.5px; color: var(--sub); }
+    .regua-inputs input { width: 68px; padding: 6px 8px; text-align: center; font-weight: 700; }
+
+    /* Ficha 360 do Cliente */
+    .ficha-card {
+      border: 2px solid var(--accent); background: linear-gradient(180deg, #f8fbff 0%, #ffffff 120px);
+    }
+    .ficha-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; margin-top: 14px; }
+    @media (max-width: 820px) { .ficha-grid { grid-template-columns: 1fr; } }
+    .mini-box { border: 1px solid var(--border); border-radius: 11px; padding: 14px; background: #fff; }
+    .mini-box h4 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--sub); margin-bottom: 10px; }
+    .ficha-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px; }
+    @media (max-width: 820px) { .ficha-stats { grid-template-columns: repeat(2, 1fr); } }
+    .fs { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+    .fs span { display: block; font-size: 11px; color: var(--sub); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; }
+    .fs strong { font-size: 16px; color: var(--navy-2); }
+    .callout { border-radius: 10px; padding: 10px 14px; font-size: 12.5px; margin-top: 12px; }
+    .callout-blue { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .callout-amber { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; }
+    .callout-green { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; }
+    .callout-gray { background: #f8fafc; border: 1px solid var(--border); color: #334155; }
+
+    /* Tabela Principal */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; padding: 11px 10px; background: #f8fafc; border-bottom: 2px solid var(--border);
+      color: var(--sub); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; white-space: nowrap;
+    }
+    td { padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    tbody tr { transition: background 0.12s; }
+    tbody tr:hover td { background: var(--accent-soft); }
+    .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+    /* Status Badges */
+    .st { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .st-ativo { background: var(--st1-bg); color: var(--st1); }
+    .st-atencao { background: var(--st2-bg); color: var(--st2); }
+    .st-risco { background: var(--st3-bg); color: var(--st3); }
+    .st-fuga { background: var(--st4-bg); color: var(--st4); }
+    .st-nunca { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; white-space: nowrap; }
+    .tag-pedido { background: #dbeafe; color: #1d4ed8; border: 1px solid #bfdbfe; }
+    .tag-orfa { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .tags-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+
+    .abc { width: 20px; height: 20px; border-radius: 6px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; margin-right: 6px; }
+    .abc-A { background: #0f172a; color: #fff; }
+    .abc-B { background: #cbd5e1; color: #0f172a; }
+    .abc-C { background: #f1f5f9; color: #64748b; border: 1px solid #e2e8f0; }
+
+    .bar-risk { width: 70px; height: 6px; background: #e2e8f0; border-radius: 4px; overflow: hidden; display: inline-block; vertical-align: middle; margin-left: 6px; }
+    .bar-risk i { display: block; height: 100%; border-radius: 4px; }
+
+    .empty { text-align: center; padding: 52px 20px; color: var(--sub); }
+    .empty h3 { color: var(--navy); font-size: 18px; margin-bottom: 8px; }
+
+    /* Modais */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+      backdrop-filter: blur(2px);
+    }
+    .modal {
+      background: #fff; border-radius: 16px; max-width: 600px; width: 100%;
+      padding: 24px; box-shadow: 0 24px 60px rgba(15,23,42,0.3); max-height: 90vh; overflow-y: auto;
+    }
+    .modal.wide { max-width: 760px; }
+    .modal h3 { font-size: 17px; color: var(--navy-2); margin-bottom: 6px; }
+    .modal p.sub { font-size: 13px; color: var(--sub); margin-bottom: 16px; }
+    .map-sec { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--navy); margin: 14px 0 8px; }
+    .map-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .map-grid.tres { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 600px) { .map-grid, .map-grid.tres { grid-template-columns: 1fr; } }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .check-box {
+      display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; padding: 12px 14px;
+      background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 11px; font-size: 13px; color: #14532d; cursor: pointer;
+    }
+
+    .tpl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chip {
+      padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #f1f5f9; color: var(--navy); cursor: pointer; border: 1px solid transparent;
+    }
+    .chip.on { background: var(--accent); color: #fff; }
+
+    dl.cnpj-dl { display: grid; grid-template-columns: 130px 1fr; gap: 6px 12px; font-size: 13px; margin-top: 12px; }
+    dl.cnpj-dl dt { color: var(--sub); font-weight: 600; }
+
+    /* Como Usar */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .steps { grid-template-columns: 1fr; } }
+    .step { border: 1px solid var(--border); border-radius: 12px; padding: 14px; background: #f8fafc; }
+    .step-n {
+      width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff;
+      display: flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 8px;
+    }
+    .step h4 { font-size: 14px; color: var(--navy-2); margin-bottom: 6px; }
+    .step p { font-size: 12.5px; color: #475569; }
+    .clean-list { list-style: none; display: grid; gap: 6px; font-size: 13px; }
+    .clean-list li { display: flex; justify-content: space-between; border-bottom: 1px dashed var(--border); padding-bottom: 6px; }
+
+    .toast {
+      position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--navy-2); color: #fff; padding: 11px 18px; border-radius: 11px; font-size: 13px;
+      box-shadow: 0 12px 30px rgba(15,23,42,0.3); opacity: 0; transition: all 0.25s; z-index: 200; pointer-events: none;
+      max-width: 92vw;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    footer { text-align: center; padding: 20px; font-size: 12px; color: var(--sub); }
+
+    /* Impressão Limpa A4 Paisagem para Reunião Comercial */
+    @media print {
+      @page { size: A4 landscape; margin: 10mm; }
+      header, .noprint, .trust-bar, .regua-bar, footer, .insights, .toast { display: none !important; }
+      body { background: #fff !important; font-size: 10pt; }
+      .wrap { max-width: 100%; margin: 0; padding: 0; }
+      .card, .kpi { box-shadow: none !important; border: 1px solid #cbd5e1 !important; break-inside: avoid; }
+      .kpis { grid-template-columns: repeat(5, 1fr) !important; margin-bottom: 12px; }
+      .print-hdr { display: flex !important; justify-content: space-between; border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px; }
+    }
+    .print-hdr { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="hdr-inner">
+    <div class="brand">
+      <div class="brand-icon">🎯</div>
+      <div>
+        <div class="brand-title">
+          <span id="lblEmpresa">RadarClientes PRO</span>
+          <span class="badge-lifetime" style="background:#f59e0b;color:#0f172a;border-color:#f59e0b">Versão de Teste</span>
+        </div>
+        <div class="brand-sub" onclick="renomearEmpresa()" title="Clique para colocar o nome da sua empresa">
+          ✏️ Personalizar nome da empresa no painel e PDF
+        </div>
+      </div>
+    </div>
+
+    <div class="hdr-actions">
+      <button class="btn-help" onclick="abrirComoUsar()">❓ Como Usar (1 min)</button>
+      <button class="btn-ghost" onclick="carregarDemo()">⚡ Carregar Demo</button>
+      <button class="btn-ghost" onclick="baixarModelo()">📄 Planilha Modelo</button>
+      <button class="btn-ghost" onclick="abrirModalBackup()">💾 Backup</button>
+      <label class="btn btn-primary">
+        📂 Importar Excel ou CSV
+        <input type="file" id="fileInput" accept=".xlsx,.xls,.csv,.txt" style="display:none" onchange="lerArquivo(event)" />
+      </label>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- Cabeçalho exclusivo para quando imprimir em PDF -->
+  <div class="print-hdr">
+    <div>
+      <strong style="font-size:15pt" id="printEmpresa">RadarClientes PRO — Relatório de Retenção</strong>
+      <div style="font-size:9pt;color:#475569">Lista de Ação Comercial e Recuperação de Receita</div>
+    </div>
+    <div style="text-align:right;font-size:9pt;color:#475569" id="printData"></div>
+  </div>
+
+  <!-- Barra de Confiança Local -->
+  <div class="trust-bar">
+    <div class="trust-left">
+      <span class="dot-ok"></span>
+      <span><strong>100% Privado &amp; Offline:</strong> Seus dados ficam salvos apenas neste navegador e nunca saem do seu computador.</span>
+    </div>
+    <div class="trust-right">
+      <span id="lblLimpeza" class="clean-counter" style="display:none" onclick="abrirDetalheLimpeza()" title="Ver o que foi filtrado"></span>
+      <span id="lblUltimaBase" style="font-weight:600;color:var(--navy)">Nenhuma base carregada</span>
+    </div>
+  </div>
+
+  <!-- KPIs Executivos (Clicáveis para filtrar rápido) -->
+  <div class="kpis">
+    <div class="kpi danger-card" id="kpiCard_criticos" onclick="filtrarPorKpi('criticos')" title="Clique para filtrar todos que precisam de contato">
+      <div class="kpi-lbl"><span>💰 Receita Mensal em Jogo</span><span>Filtrar ↗</span></div>
+      <div class="kpi-val" id="vReceitaRisco">R$ 0,00</div>
+      <div class="kpi-sub" id="vReceitaSub">Soma da média mensal de quem passou do prazo</div>
+    </div>
+    <div class="kpi" id="kpiCard_ativo" onclick="filtrarPorKpi('ativo')">
+      <div class="kpi-lbl"><span>🟢 Ativos</span><span id="pAtivo">0%</span></div>
+      <div class="kpi-val" id="vAtivo">0</div>
+      <div class="kpi-sub">Dentro do ciclo normal</div>
+    </div>
+    <div class="kpi" id="kpiCard_atencao" onclick="filtrarPorKpi('atencao')">
+      <div class="kpi-lbl"><span>🟡 Atenção</span><span id="pAtencao">0%</span></div>
+      <div class="kpi-val" id="vAtencao">0</div>
+      <div class="kpi-sub">Passou do ciclo habitual</div>
+    </div>
+    <div class="kpi" id="kpiCard_risco" onclick="filtrarPorKpi('risco')">
+      <div class="kpi-lbl"><span>🟠 Em Risco</span><span id="pRisco">0%</span></div>
+      <div class="kpi-val" id="vRisco">0</div>
+      <div class="kpi-sub">Cotando no concorrente</div>
+    </div>
+    <div class="kpi" id="kpiCard_fuga" onclick="filtrarPorKpi('fuga')">
+      <div class="kpi-lbl"><span>🔴 Em Fuga</span><span id="pFuga">0%</span></div>
+      <div class="kpi-val" id="vFuga">0</div>
+      <div class="kpi-sub">Inativos críticos</div>
+    </div>
+  </div>
+
+  <!-- Pílulas de Inteligência Comercial -->
+  <div class="insights noprint" id="insights"></div>
+
+  <!-- Ficha 360 do Cliente -->
+  <div id="fichaContainer"></div>
+
+  <!-- Filtros + Régua -->
+  <section class="card noprint">
+    <div class="filters-grid">
+      <div class="field">
+        <label>Buscar Cliente, CNPJ, Cidade ou Categoria</label>
+        <input type="text" id="fBusca" placeholder="Digite ao menos 2 letras para busca instantânea..." oninput="aoBuscar()" />
+      </div>
+      <div class="field">
+        <label>Status no Radar</label>
+        <select id="fStatus" onchange="renderizar()">
+          <option value="">Todos os clientes</option>
+          <option value="criticos">⚠️ Precisam de Contato (Atenção+Risco+Fuga)</option>
+          <option value="fuga">🔴 Só Em Fuga</option>
+          <option value="risco">🟠 Só Em Risco</option>
+          <option value="atencao">🟡 Só Em Atenção</option>
+          <option value="ativo">🟢 Só Ativos</option>
+          <option value="pedido">📦 Com Pedido em Aberto</option>
+          <option value="orfa">⚠️ Carteira Órfã (vendedor inativo)</option>
+          <option value="nunca">⚪ Nunca Comprou (Prospecção)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Curva ABC</label>
+        <select id="fAbc" onchange="renderizar()">
+          <option value="">Todas</option>
+          <option value="A">🅰️ Curva A (80%)</option>
+          <option value="B">🅱️ Curva B (15%)</option>
+          <option value="C">©️ Curva C (5%)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Vendedor / Representante</label>
+        <select id="fVend" onchange="renderizar()"><option value="">Todos</option></select>
+      </div>
+      <div class="field">
+        <label>Categoria / Família</label>
+        <select id="fCat" onchange="renderizar()"><option value="">Todas</option></select>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-sec" onclick="exportarCsvAtaque()" title="Baixar lista filtrada para Excel">⬇️ Excel</button>
+        <button class="btn-sec" onclick="imprimirRelatorio()" title="Imprimir ou Salvar em PDF A4">🖨️ PDF</button>
+      </div>
+    </div>
+
+    <div id="quickHits" class="quick-hits" style="display:none"></div>
+
+    <div class="regua-bar">
+      <div class="regua-inputs">
+        <strong>⚙️ Régua de Ciclo (dias sem comprar):</strong>
+        <span>🟢 Ativo até <input type="number" id="rAtivo" value="30" min="1" onchange="salvarReguaERecalcular()" /> d</span>
+        <span>🟡 Atenção até <input type="number" id="rAtencao" value="60" min="2" onchange="salvarReguaERecalcular()" /> d</span>
+        <span>🟠 Risco até <input type="number" id="rRisco" value="90" min="3" onchange="salvarReguaERecalcular()" /> d</span>
+        <span>(Acima = 🔴 Em Fuga)</span>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="btn-sec btn-mini" onclick="abrirPedidosManual()" title="Cole uma lista rápida de clientes que têm pedido aguardando entrega">📦 Colar Pedidos em Aberto</button>
+        <button class="btn-sec btn-mini" onclick="limparFiltros()">✕ Limpar Filtros</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tabela de Ataque Comercial -->
+  <section class="card">
+    <div class="card-hdr">
+      <h2 id="tituloTabela">Lista Prioritária de Retenção</h2>
+      <span id="contadorLinhas" style="font-size:12.5px;color:var(--sub)">0 clientes listados</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Cliente / Localização</th>
+            <th>Vendedor</th>
+            <th>Última Compra</th>
+            <th class="num">Dias s/ Comprar</th>
+            <th class="num">Média / Mês</th>
+            <th class="num">Total Histórico</th>
+            <th class="noprint">Ação Comercial</th>
+          </tr>
+        </thead>
+        <tbody id="tbCorpo"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<!-- MODAL UNIVERSAL -->
+<div class="overlay" id="modalOverlay" onclick="if(event.target===this) fecharModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<footer>
+  <strong>RadarClientes PRO</strong> — Inteligência Comercial de Bolso · Sem mensalidades · Dados processados localmente no seu dispositivo.
+</footer>
+
+<script>
+  const STORAGE_KEY = 'radar_clientes_trial_v1';
+  const STORAGE_KEY_V1 = 'radar_clientes_trial_v0';
+
+  let estado = {
+    empresa: 'RadarClientes PRO',
+    atualizadoEm: '',
+    regua: { ativo: 30, atencao: 60, risco: 90 },
+    vendas: [],          // registros já limpos: tipo 'venda' | 'cadastro' | 'estorno'
+    limpeza: null,       // estatísticas do filtro Anti-Falso Ativo
+    pedidosManual: [],   // lista colada de clientes com pedido em aberto
+    pedidosManualEm: '',
+    contatadosHoje: {}   // idCliente -> dataISO
+  };
+  let clientes = [];
+  let linhasPlanilhaTemp = [];
+  let cabecalhosTemp = [];
+  let nomeArquivoTemp = '';
+
+  // CFOPs que NÃO representam venda real (remessas, simples faturamento, bonificação, amostra,
+  // demonstração, conserto, consignação, transferências, devoluções de compra, outras saídas)
+  const CFOP_NAO_VENDA = new Set([
+    '5901','6901','5902','6902','5905','6905','5908','6908','5909','6909',
+    '5910','6910','5911','6911','5912','6912','5913','6913','5914','6914',
+    '5915','6915','5916','6916','5917','6917','5920','6920','5921','6921',
+    '5922','6922','5923','6923','5924','6924','5927','5929','6929','5934','6934',
+    '5949','6949','5151','6151','5152','6152','5155','6155','5156','6156',
+    '5201','6201','5202','6202','5410','6410','5411','6411','5552','6552',
+    '5556','6556','5557','6557'
+  ]);
+  const RX_CANCELADA = /cancel|inutiliz|denegad|estornad|rejeitad|^c$|^n[aã]o autorizad/i;
+
+  // ==================== INICIALIZAÇÃO E PERSISTÊNCIA ====================
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      const salvo = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(STORAGE_KEY_V1);
+      if (salvo) {
+        const parsed = JSON.parse(salvo);
+        estado = { ...estado, ...parsed };
+        estado.regua = { ativo: 30, atencao: 60, risco: 90, ...(parsed.regua || {}) };
+        estado.contatadosHoje = parsed.contatadosHoje || {};
+        estado.pedidosManual = parsed.pedidosManual || [];
+      }
+    } catch (e) { console.warn('Erro ao ler storage local:', e); }
+
+    aplicarCabecalhoEmpresa();
+    document.getElementById('rAtivo').value = estado.regua.ativo || 30;
+    document.getElementById('rAtencao').value = estado.regua.atencao || 60;
+    document.getElementById('rRisco').value = estado.regua.risco || 90;
+
+    if (estado.vendas && estado.vendas.length) {
+      consolidarCarteira();
+    } else {
+      desenharVazio();
+    }
+  });
+
+  function salvarLocal() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+    } catch (e) {
+      alert('Atenção: limite de espaço do navegador atingido. Exporte um Backup JSON para segurança.');
+    }
+  }
+
+  function aplicarCabecalhoEmpresa() {
+    document.getElementById('lblEmpresa').textContent = estado.empresa || 'RadarClientes PRO';
+    document.getElementById('printEmpresa').textContent = (estado.empresa || 'RadarClientes PRO') + ' — Radar de Retenção';
+    document.getElementById('lblUltimaBase').textContent = estado.atualizadoEm
+      ? `Base salva neste PC: ${estado.atualizadoEm} (${estado.vendas.length} registros)`
+      : 'Nenhuma planilha importada ainda';
+
+    const lbl = document.getElementById('lblLimpeza');
+    const L = estado.limpeza;
+    if (L && estado.vendas.length) {
+      lbl.style.display = 'inline-flex';
+      if (L.filtroAtivo) {
+        const sujos = (L.canceladas || 0) + (L.devCompletas || 0) + (L.cfop || 0);
+        lbl.textContent = `🧹 ${sujos} registro(s) sujo(s) filtrado(s)` + (L.devParciais ? ` · ${L.devParciais} devolução(ões) parcial(is) descontada(s)` : '');
+      } else {
+        lbl.textContent = '🧹 Filtro Anti-Falso Ativo desligado';
+      }
+    } else {
+      lbl.style.display = 'none';
+    }
+  }
+
+  function renomearEmpresa() {
+    const novo = prompt('Digite o nome da sua Empresa ou Representação (aparecerá no topo, nas mensagens e nos PDFs):', estado.empresa);
+    if (novo && novo.trim()) {
+      estado.empresa = novo.trim();
+      salvarLocal();
+      aplicarCabecalhoEmpresa();
+    }
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 4200);
+  }
+
+  // ==================== CONVERSORES ROBUSTOS ====================
+  function parseMoeda(v) {
+    if (typeof v === 'number') return isFinite(v) ? v : 0;
+    let s = String(v || '').replace(/[R$\s ]/g, '').trim();
+    if (!s) return 0;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    if (s.endsWith('-')) { neg = true; s = s.slice(0, -1); }
+    if (s.includes(',') && s.includes('.')) {
+      if (s.lastIndexOf(',') > s.lastIndexOf('.')) s = s.replace(/\./g, '').replace(',', '.');
+      else s = s.replace(/,/g, '');
+    } else if (s.includes(',')) {
+      s = s.replace(',', '.');
+    }
+    const n = parseFloat(s);
+    if (!isFinite(n)) return 0;
+    return neg ? -Math.abs(n) : n;
+  }
+
+  function isoLocal(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function parseDataQualquer(v) {
+    if (!v && v !== 0) return '';
+    if (v instanceof Date && !isNaN(v)) return isoLocal(v);
+    // Serial de data do Excel (ex.: 45980)
+    if (typeof v === 'number') {
+      if (v > 25000 && v < 70000) {
+        const utc = new Date(Math.round((v - 25569) * 86400 * 1000));
+        return utc.toISOString().slice(0, 10);
+      }
+      return '';
+    }
+    const s = String(v).trim();
+    if (/^\d{5}(\.\d+)?$/.test(s)) return parseDataQualquer(Number(s));
+    let m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/);
+    if (m) return validarIso(`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`);
+    m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/);
+    if (m) {
+      const ano = m[3].length === 2 ? '20' + m[3] : m[3];
+      return validarIso(`${ano}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`);
+    }
+    return '';
+  }
+  function validarIso(iso) {
+    const [a, m, d] = iso.split('-').map(Number);
+    if (a < 1990 || a > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return '';
+    return iso;
+  }
+
+  function parseAtivo(v) {
+    const s = norm(v).trim();
+    if (!s) return null;
+    if (/inativ|deslig|bloq|demit|afastad|^n$|^nao\b|^no$|false|^0$|^i$/.test(s)) return false;
+    if (/ativ|^y$|^s$|^sim|true|^1$|^a$/.test(s)) return true;
+    return null;
+  }
+
+  const normCfop = (v) => String(v || '').replace(/\D/g, '').slice(0, 4);
+  const fmtBRL = (v) => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const fmtData = (iso) => iso ? iso.split('-').reverse().join('/') : '—';
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+  const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const hojeISO = () => isoLocal(new Date());
+  const diasDesde = (iso) => {
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    return Math.max(0, Math.floor((hoje - new Date(iso + 'T00:00:00')) / 86400000));
+  };
+
+  // ==================== LEITURA EXCEL (.XLSX) E CSV ====================
+  function lerArquivo(ev) {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+
+    const ext = file.name.split('.').pop().toLowerCase();
+    if (ext === 'xlsx' || ext === 'xls') {
+      if (typeof XLSX === 'undefined') {
+        return alert('Para ler arquivos Excel (.xlsx) é preciso estar conectado à internet na primeira abertura.\n\nSem internet? No Excel, use "Salvar como → CSV (separado por ponto e vírgula)" e importe o CSV — funciona 100% offline.');
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          const matriz = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+          prepararMapeamento(matriz, file.name);
+        } catch (err) {
+          alert('Não foi possível ler este arquivo Excel. Tente salvá-lo como CSV e importar novamente.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    } else {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const txt = e.target.result;
+        // ERPs antigos exportam em ANSI/Latin-1: se aparecer caractere quebrado, relê no padrão correto
+        if (txt.includes('�')) {
+          const r2 = new FileReader();
+          r2.onload = (e2) => prepararMapeamento(parseCSV(e2.target.result), file.name);
+          r2.readAsText(file, 'ISO-8859-1');
+          return;
+        }
+        prepararMapeamento(parseCSV(txt), file.name);
+      };
+      reader.readAsText(file, 'UTF-8');
+    }
+  }
+
+  function parseCSV(txt) {
+    txt = String(txt || '').replace(/^﻿/, '');
+    const primeira = txt.split(/\r?\n/).find(l => l.trim()) || '';
+    const cont = (ch) => primeira.split(ch).length;
+    let sep = ';';
+    const cands = [';', ',', '\t', '|'];
+    let max = 0;
+    cands.forEach(ch => { if (cont(ch) > max) { max = cont(ch); sep = ch; } });
+
+    const rows = [];
+    let row = [], cell = '', aspas = false;
+    for (let i = 0; i < txt.length; i++) {
+      const ch = txt[i];
+      if (aspas) {
+        if (ch === '"') {
+          if (txt[i + 1] === '"') { cell += '"'; i++; }
+          else aspas = false;
+        } else cell += ch;
+      } else if (ch === '"') {
+        aspas = true;
+      } else if (ch === sep) {
+        row.push(cell.trim()); cell = '';
+      } else if (ch === '\n') {
+        row.push(cell.trim()); rows.push(row); row = []; cell = '';
+      } else if (ch !== '\r') {
+        cell += ch;
+      }
+    }
+    if (cell !== '' || row.length) { row.push(cell.trim()); rows.push(row); }
+    return rows;
+  }
+
+  // ==================== MAPEADOR INTELIGENTE DE COLUNAS ====================
+  // ordem = ordem de exibição; prioridade = ordem de detecção automática (campos específicos primeiro)
+  const CAMPOS = [
+    { k: 'cliente', lbl: 'Nome do Cliente', obr: true, pri: 12,
+      termos: ['razao social', 'nome do cliente', 'nome cliente', 'cliente', 'razao', 'fantasia', 'nome do pn', 'destinatario', 'comprador', 'nome'],
+      excl: ['vend', 'repres', 'codigo', 'cod.', 'status', 'situacao', 'tipo'] },
+    { k: 'data', lbl: 'Data da Venda / Emissão NF', obr: true, pri: 10,
+      termos: ['data de emissao', 'emissao', 'ultimo faturamento', 'data faturamento', 'data da venda', 'data venda', 'data nf', 'data', 'dt'],
+      excl: ['abert', 'ativo', 'devol', 'cadastro', 'primeiro', 'entrega', 'vencimento', 'pedido', 'nascimento'] },
+    { k: 'valor', lbl: 'Valor da Venda (R$)', obr: true, pri: 11,
+      termos: ['valor efetivo', 'valor liquido', 'total linha', 'valor total', 'total nf', 'valor da venda', 'valor', 'total', 'faturado', 'vlr'],
+      excl: ['devol', 'frete', 'ipi', 'icms', 'pis', 'cofins', 'comiss', 'custo', 'unit', 'margem', 'imposto', 'desconto', 'qtd', 'quant'] },
+    { k: 'cnpj', lbl: 'CNPJ / CPF', pri: 3, termos: ['cnpj', 'cpf', 'documento'], excl: ['vend'] },
+    { k: 'telefone', lbl: 'Telefone / WhatsApp', pri: 6, termos: ['whatsapp', 'whats', 'celular', 'telefone', 'fone'], excl: ['mail'] },
+    { k: 'email', lbl: 'E-mail', pri: 4, termos: ['e-mail', 'email', 'mail'], excl: ['vend'] },
+    { k: 'vendedor', lbl: 'Vendedor / Representante', pri: 7,
+      termos: ['nome do vendedor', 'vendedor', 'representante', 'consultor', 'rca'], excl: ['status', 'situacao', 'ativo', 'codigo', 'comiss'] },
+    { k: 'statusVendedor', lbl: 'Status do Vendedor (Ativo/Inativo)', pri: 0,
+      termos: ['status do vendedor', 'status vendedor', 'situacao do vendedor', 'situacao vendedor', 'vendedor ativo'], excl: [] },
+    { k: 'cidade', lbl: 'Cidade', pri: 8, termos: ['cidade', 'municipio'], excl: [] },
+    { k: 'uf', lbl: 'UF', pri: 9, termos: ['uf', 'estado'], excl: ['inscri', 'status'] },
+    { k: 'categoria', lbl: 'Categoria / Família', pri: 13,
+      termos: ['familia', 'categoria', 'grupo de item', 'grupo', 'linha', 'produto', 'descricao item'],
+      excl: ['codigo', 'total', 'valor', 'qtd', 'origem', 'cliente'] },
+    { k: 'cfop', lbl: 'CFOP', pri: 2, termos: ['cfop'], excl: [] },
+    { k: 'valorDevolvido', lbl: 'Valor Devolvido (R$)', pri: 1,
+      termos: ['valor devolvido', 'vlr devolvido', 'vlr. devolvido', 'devolvido', 'valor dev'], excl: ['qtd', 'quant', 'data', 'status', 'icms', 'ipi', 'pis', 'cofins', 'n nf', 'nº'] },
+    { k: 'statusNF', lbl: 'Status da NF (Cancelada?)', pri: 5,
+      termos: ['status nf', 'status da nf', 'situacao nf', 'situacao da nf', 'status nota', 'status do documento', 'cancelad', 'situacao', 'status'],
+      excl: ['vend', 'cliente', 'devol', 'pedido'] },
+    { k: 'dataPedidoAberto', lbl: 'Data Último Pedido Aberto', pri: 0,
+      termos: ['pedido em aberto', 'pedido aberto', 'pedido ativo', 'ultimo pedido', 'ult pedido', 'ult. pedido'], excl: [] }
+  ];
+
+  function prepararMapeamento(matriz, nomeArq) {
+    const limpa = (matriz || []).filter(row => Array.isArray(row) && row.some(cell => String(cell).trim() !== ''));
+    if (limpa.length < 2) return alert('Não encontramos dados válidos na planilha.');
+
+    cabecalhosTemp = limpa[0].map((h, i) => String(h || `Coluna ${i + 1}`).trim());
+    linhasPlanilhaTemp = limpa.slice(1);
+    if (linhasPlanilhaTemp.length > TRIAL_MAX_LINHAS) {
+      linhasPlanilhaTemp = linhasPlanilhaTemp.slice(0, TRIAL_MAX_LINHAS);
+      toast('Versão de teste: apenas as primeiras ' + TRIAL_MAX_LINHAS + ' linhas foram carregadas.');
+    }
+    nomeArquivoTemp = nomeArq;
+
+    const usados = new Set();
+    const sug = {};
+    [...CAMPOS].sort((a, b) => a.pri - b.pri).forEach(campo => {
+      let achou = -1;
+      for (const termo of campo.termos) {
+        achou = cabecalhosTemp.findIndex((h, i) => {
+          const n = norm(h);
+          return !usados.has(i) && n.includes(termo) && !campo.excl.some(x => n.includes(x));
+        });
+        if (achou >= 0) break;
+      }
+      sug[campo.k] = achou;
+      if (achou >= 0) usados.add(achou);
+    });
+
+    const opcoes = (selIdx, obrigatorio) => {
+      let h = obrigatorio ? '<option value="-1">-- Selecione a coluna --</option>' : '<option value="-1">(Não tenho / Ignorar)</option>';
+      cabecalhosTemp.forEach((nome, i) => {
+        const ex = linhasPlanilhaTemp[0] && linhasPlanilhaTemp[0][i] !== undefined ? String(linhasPlanilhaTemp[0][i]).slice(0, 22) : '';
+        h += `<option value="${i}" ${i === selIdx ? 'selected' : ''}>${esc(nome)}${ex ? ' (ex: ' + esc(ex) + ')' : ''}</option>`;
+      });
+      return h;
+    };
+    const campoHtml = (k) => {
+      const c = CAMPOS.find(x => x.k === k);
+      return `<div class="field"><label>${esc(c.lbl)}${c.obr ? ' *' : ''}</label><select id="m_${c.k}">${opcoes(sug[c.k], c.obr)}</select></div>`;
+    };
+
+    abrirModal(`
+      <h3>🧭 Confirmar Colunas da Planilha</h3>
+      <p class="sub">Arquivo <strong>${esc(nomeArq)}</strong> (${linhasPlanilhaTemp.length} linhas). Já identificamos as colunas automaticamente — só confira e clique em Gerar Radar.</p>
+
+      <div class="map-sec">✅ Obrigatórios</div>
+      <div class="map-grid tres">
+        ${campoHtml('cliente')}${campoHtml('data')}${campoHtml('valor')}
+      </div>
+
+      <div class="map-sec">📇 Contato e Carteira (opcionais)</div>
+      <div class="map-grid">
+        ${campoHtml('cnpj')}${campoHtml('telefone')}${campoHtml('email')}${campoHtml('vendedor')}
+        ${campoHtml('statusVendedor')}${campoHtml('categoria')}${campoHtml('cidade')}${campoHtml('uf')}
+      </div>
+
+      <div class="map-sec">🧹 Inteligência Anti-Falso Ativo (opcionais)</div>
+      <div class="map-grid">
+        ${campoHtml('cfop')}${campoHtml('statusNF')}${campoHtml('valorDevolvido')}${campoHtml('dataPedidoAberto')}
+      </div>
+
+      <label class="check-box">
+        <input type="checkbox" id="m_filtrar" checked />
+        <span><strong>✅ Filtrar Falsos Ativos</strong> — ignorar NFs canceladas, descontar devoluções parciais/completas e ignorar CFOPs de simples faturamento/remessa (ex.: 5922/6922, bonificação, amostra, conserto). <em>Devolução completa ou NF cancelada não conta como última compra.</em></span>
+      </label>
+
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="fecharModal()">Cancelar</button>
+        <button class="btn-primary" onclick="confirmarMapeamento()">✅ Gerar Radar Agora</button>
+      </div>
+    `, true);
+  }
+
+  function confirmarMapeamento() {
+    const idx = {};
+    CAMPOS.forEach(c => { idx[c.k] = parseInt(document.getElementById('m_' + c.k).value, 10); });
+    if (idx.cliente < 0 || idx.data < 0 || idx.valor < 0) {
+      return alert('Selecione pelo menos as 3 colunas obrigatórias: Cliente, Data e Valor.');
+    }
+    const filtrar = document.getElementById('m_filtrar').checked;
+
+    const brutos = linhasPlanilhaTemp.map(r => {
+      const o = {};
+      CAMPOS.forEach(c => { o[c.k] = idx[c.k] >= 0 ? r[idx[c.k]] : ''; });
+      return o;
+    });
+
+    const { registros, stats } = processarRegistros(brutos, filtrar);
+    if (!registros.length) return alert('Não encontramos nomes de clientes na coluna escolhida.');
+    if (!stats.vendasValidas) {
+      const seguir = confirm('Nenhuma venda com data e valor válidos foi encontrada.\n\nVerifique se a coluna de Data está no formato DD/MM/AAAA e a de Valor tem números.\n\nDeseja importar mesmo assim (todos ficarão como "Nunca Comprou")?');
+      if (!seguir) return;
+    }
+
+    estado.vendas = registros;
+    estado.limpeza = stats;
+    estado.atualizadoEm = new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    salvarLocal();
+    aplicarCabecalhoEmpresa();
+    fecharModal();
+    document.getElementById('fichaContainer').innerHTML = '';
+    consolidarCarteira();
+    const sujos = stats.canceladas + stats.devCompletas + stats.cfop;
+    toast(`✅ ${stats.vendasValidas} vendas válidas importadas${filtrar ? ` · 🧹 ${sujos} registro(s) sujo(s) filtrado(s)` : ''}`);
+  }
+
+  // ==================== LIMPEZA ANTI-FALSO ATIVO ====================
+  function processarRegistros(brutos, filtrar) {
+    const st = {
+      filtroAtivo: !!filtrar, lidas: brutos.length, vendasValidas: 0,
+      canceladas: 0, devCompletas: 0, devParciais: 0, valorDevDescontado: 0,
+      cfop: 0, estornos: 0, cadastros: 0, ignoradas: 0
+    };
+    const out = [];
+
+    brutos.forEach(b => {
+      const cliente = String(b.cliente ?? '').trim();
+      if (!cliente || /^(total|subtotal|soma|totais)\b/i.test(cliente)) { st.ignoradas++; return; }
+
+      const base = {
+        cliente,
+        cnpj: String(b.cnpj ?? '').trim(),
+        telefone: String(b.telefone ?? '').trim(),
+        email: limparEmail(b.email),
+        vendedor: String(b.vendedor ?? '').trim(),
+        vendAtivo: parseAtivo(b.statusVendedor),
+        cidade: String(b.cidade ?? '').trim(),
+        uf: String(b.uf ?? '').trim().toUpperCase().slice(0, 2),
+        categoria: String(b.categoria ?? '').trim() || 'Geral',
+        pedidoAberto: parseDataQualquer(b.dataPedidoAberto)
+      };
+      const comoCadastro = (motivo) => out.push({ ...base, tipo: 'cadastro', data: '', valor: 0, motivo });
+
+      const data = parseDataQualquer(b.data);
+      let valor = parseMoeda(b.valor);
+
+      // Cliente sem faturamento (recém-cadastrado / lista de cadastro) => prospecção
+      if (!data || valor === 0) { st.cadastros++; comoCadastro('sem-faturamento'); return; }
+
+      // Devolução lançada como linha negativa no próprio relatório
+      if (valor < 0) { st.estornos++; out.push({ ...base, tipo: 'estorno', data, valor }); return; }
+
+      if (filtrar) {
+        if (b.statusNF && RX_CANCELADA.test(String(b.statusNF).trim())) { st.canceladas++; comoCadastro('nf-cancelada'); return; }
+        const cfop = normCfop(b.cfop);
+        if (cfop && CFOP_NAO_VENDA.has(cfop)) { st.cfop++; comoCadastro('cfop-' + cfop); return; }
+        const dev = Math.abs(parseMoeda(b.valorDevolvido));
+        if (dev > 0 && dev >= valor - 0.009) { st.devCompletas++; comoCadastro('devolucao-completa'); return; }
+        if (dev > 0) { valor = valor - dev; st.devParciais++; st.valorDevDescontado += dev; }
+      }
+
+      st.vendasValidas++;
+      out.push({ ...base, tipo: 'venda', data, valor });
+    });
+
+    return { registros: out, stats: st };
+  }
+
+  function limparEmail(v) {
+    const s = String(v ?? '').trim();
+    if (!s || /^n\/?d$/i.test(s)) return '';
+    const primeiro = s.split(/[;,\s]+/).find(x => x.includes('@'));
+    return primeiro || '';
+  }
+
+  function abrirDetalheLimpeza() {
+    const L = estado.limpeza;
+    if (!L) return;
+    abrirModal(`
+      <h3>🧹 Relatório da Limpeza Anti-Falso Ativo</h3>
+      <p class="sub">${L.filtroAtivo
+        ? 'O filtro estava <strong>ligado</strong> na última importação. Registros sujos não contam como compra — assim nenhum cliente parece "ativo" por causa de uma nota cancelada, devolvida ou de simples remessa.'
+        : 'O filtro estava <strong>desligado</strong> na última importação. Para ativá-lo, importe a planilha novamente e mantenha a caixa marcada.'}</p>
+      <ul class="clean-list">
+        <li><span>📄 Linhas lidas na planilha</span><strong>${L.lidas}</strong></li>
+        <li><span>✅ Vendas válidas consideradas</span><strong>${L.vendasValidas}</strong></li>
+        <li><span>❌ NFs canceladas / inutilizadas ignoradas</span><strong>${L.canceladas}</strong></li>
+        <li><span>↩️ Devoluções completas (venda anulada)</span><strong>${L.devCompletas}</strong></li>
+        <li><span>➖ Devoluções parciais descontadas do valor</span><strong>${L.devParciais} (${fmtBRL(L.valorDevDescontado)})</strong></li>
+        <li><span>🚚 CFOPs de remessa / simples faturamento ignorados</span><strong>${L.cfop}</strong></li>
+        <li><span>🔻 Linhas com valor negativo (estornos descontados)</span><strong>${L.estornos}</strong></li>
+        <li><span>⚪ Cadastros sem faturamento (prospecção)</span><strong>${L.cadastros}</strong></li>
+        <li><span>🚫 Linhas sem cliente / totalizadores ignorados</span><strong>${L.ignoradas}</strong></li>
+      </ul>
+      <div class="callout callout-gray">💡 Clientes cujas únicas notas foram canceladas, devolvidas ou de remessa aparecem como <strong>⚪ Nunca Comprou</strong> — eles não compraram de verdade.</div>
+      <div class="modal-foot"><button class="btn-sec" onclick="fecharModal()">Fechar</button></div>
+    `);
+  }
+
+  // ==================== MOTOR DO RADAR ====================
+  function salvarReguaERecalcular() {
+    let a = Math.max(1, Number(document.getElementById('rAtivo').value) || 30);
+    let b = Math.max(a + 1, Number(document.getElementById('rAtencao').value) || 60);
+    let c = Math.max(b + 1, Number(document.getElementById('rRisco').value) || 90);
+    estado.regua = { ativo: a, atencao: b, risco: c };
+    document.getElementById('rAtivo').value = a;
+    document.getElementById('rAtencao').value = b;
+    document.getElementById('rRisco').value = c;
+    salvarLocal();
+    consolidarCarteira();
+  }
+
+  function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '') || 'x'; }
+
+  function consolidarCarteira() {
+    if (!estado.vendas.length) { clientes = []; desenharVazio(); return; }
+    const { ativo, atencao, risco } = estado.regua;
+
+    // 1) Nome -> CNPJ (une linhas do mesmo cliente com e sem CNPJ preenchido)
+    const nomeParaDoc = {};
+    estado.vendas.forEach(v => {
+      const d = String(v.cnpj || '').replace(/\D/g, '');
+      if (d.length >= 11) nomeParaDoc[slug(v.cliente)] = d;
+    });
+    const idDe = (v) => {
+      const d = String(v.cnpj || '').replace(/\D/g, '');
+      if (d.length >= 11) return 'd' + d;
+      const viaNome = nomeParaDoc[slug(v.cliente)];
+      return viaNome ? 'd' + viaNome : 'n_' + slug(v.cliente);
+    };
+
+    // 2) Status dos vendedores (se qualquer linha indicar Inativo => vendedor desligado)
+    const statusVend = {};
+    estado.vendas.forEach(v => {
+      if (!v.vendedor || v.vendAtivo === null || v.vendAtivo === undefined) return;
+      if (v.vendAtivo === false) statusVend[v.vendedor] = false;
+      else if (statusVend[v.vendedor] === undefined) statusVend[v.vendedor] = true;
+    });
+
+    // 3) Agrupamento por cliente
+    const mapa = {};
+    estado.vendas.forEach(v => {
+      const tipo = v.tipo || (v.data && v.valor > 0 ? 'venda' : 'cadastro');
+      const id = idDe(v);
+      if (!mapa[id]) {
+        mapa[id] = {
+          id, cliente: v.cliente, cnpj: '', telefone: '', email: '', vendedor: '', cidade: '', uf: '',
+          pri: '', ult: '', total: 0, estornos: 0, pedidos: 0, familias: {}, historico: [],
+          pedidoAberto: '', _vendData: null, motivos: {}
+        };
+      }
+      const c = mapa[id];
+      ['cnpj', 'telefone', 'email', 'cidade', 'uf'].forEach(k => { if (!c[k] && v[k]) c[k] = v[k]; });
+      if (v.pedidoAberto && v.pedidoAberto > c.pedidoAberto) c.pedidoAberto = v.pedidoAberto;
+      if (v.motivo) c.motivos[v.motivo] = (c.motivos[v.motivo] || 0) + 1;
+
+      if (v.vendedor) {
+        const ref = tipo === 'venda' ? v.data : '';
+        if (c._vendData === null || ref >= c._vendData) { c.vendedor = v.vendedor; c._vendData = ref; }
+      }
+
+      if (tipo === 'venda') {
+        c.total += v.valor;
+        c.pedidos += 1;
+        c.historico.push({ data: v.data, valor: v.valor, categoria: v.categoria || 'Geral' });
+        if (!c.ult || v.data >= c.ult) {
+          c.ult = v.data;
+          if (v.telefone) c.telefone = v.telefone;
+          if (v.email) c.email = v.email;
+        }
+        if (!c.pri || v.data < c.pri) c.pri = v.data;
+
+        const cat = v.categoria || 'Geral';
+        if (!c.familias[cat]) c.familias[cat] = { nome: cat, valor: 0, ult: v.data, pri: v.data, qtd: 0 };
+        const f = c.familias[cat];
+        f.valor += v.valor; f.qtd += 1;
+        if (v.data > f.ult) f.ult = v.data;
+        if (v.data < f.pri) f.pri = v.data;
+      } else if (tipo === 'estorno') {
+        c.estornos += Math.abs(v.valor);
+        c.historico.push({ data: v.data, valor: v.valor, categoria: (v.categoria || 'Geral') + ' (estorno)' });
+      }
+    });
+
+    // 4) Lista colada manualmente de pedidos em aberto
+    const manual = (estado.pedidosManual || []).map(l => ({ txt: norm(l).trim(), dig: String(l).replace(/\D/g, '') })).filter(x => x.txt);
+
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    clientes = Object.values(mapa).map(c => {
+      c.total = Math.max(0, c.total - c.estornos);
+      if (!c.vendedor) c.vendedor = 'Carteira Geral';
+
+      if (!c.pedidoAberto && manual.length) {
+        const nc = norm(c.cliente);
+        const dc = String(c.cnpj || '').replace(/\D/g, '');
+        const bate = manual.some(m =>
+          (m.dig.length >= 11 && dc && m.dig === dc) ||
+          (m.txt.length >= 4 && (nc === m.txt || nc.includes(m.txt)))
+        );
+        if (bate) c.pedidoAberto = estado.pedidosManualEm || hojeISO();
+      }
+
+      const comprou = !!c.ult;
+      let dias = null, mediaMes = 0, status = 'nunca', stLabel = '⚪ Nunca Comprou', corBarra = '#94a3b8';
+      if (comprou) {
+        dias = diasDesde(c.ult);
+        const mesesAtivo = Math.max(1, (hoje - new Date(c.pri + 'T00:00:00')) / (86400000 * 30.4375));
+        mediaMes = c.total / mesesAtivo;
+        status = 'fuga'; stLabel = '🔴 Em Fuga'; corBarra = '#dc2626';
+        if (dias <= ativo) { status = 'ativo'; stLabel = '🟢 Ativo'; corBarra = '#16a34a'; }
+        else if (dias <= atencao) { status = 'atencao'; stLabel = '🟡 Atenção'; corBarra = '#ca8a04'; }
+        else if (dias <= risco) { status = 'risco'; stLabel = '🟠 Em Risco'; corBarra = '#ea580c'; }
+      }
+
+      const fams = Object.values(c.familias).map(f => ({ ...f, dias: diasDesde(f.ult) })).sort((a, b) => b.valor - a.valor);
+      c.historico.sort((a, b) => b.data.localeCompare(a.data));
+      const orfa = c.vendedor !== 'Carteira Geral' && statusVend[c.vendedor] === false;
+
+      return { ...c, dias, mediaMes, status, stLabel, corBarra, fams, orfa, abc: '', partPct: 0 };
+    });
+
+    // 5) Curva ABC (A até 80% do faturamento acumulado, B até 95%, C o restante)
+    const compradores = clientes.filter(c => c.status !== 'nunca' && c.total > 0).sort((a, b) => b.total - a.total);
+    const soma = compradores.reduce((s, c) => s + c.total, 0);
+    let acum = 0;
+    compradores.forEach(c => {
+      const antes = soma ? (acum / soma) * 100 : 0;
+      c.abc = antes < 80 ? 'A' : antes < 95 ? 'B' : 'C';
+      c.partPct = soma ? (c.total / soma) * 100 : 0;
+      acum += c.total;
+    });
+
+    // 6) Ordem de prioridade: quem precisa de contato e não tem pedido em aberto primeiro, curva A antes
+    const grupo = (c) => {
+      if (c.status === 'nunca') return 3;
+      if (c.status === 'ativo') return 2;
+      return c.pedidoAberto ? 1 : 0;
+    };
+    const pesoAbc = { A: 0, B: 1, C: 2, '': 3 };
+    clientes.sort((a, b) => {
+      const g = grupo(a) - grupo(b);
+      if (g) return g;
+      if (grupo(a) === 3) return a.cliente.localeCompare(b.cliente);
+      const p = pesoAbc[a.abc] - pesoAbc[b.abc];
+      if (p) return p;
+      return (b.dias || 0) - (a.dias || 0);
+    });
+
+    atualizarSelects();
+    renderizar();
+  }
+
+  function atualizarSelects() {
+    const vends = [...new Set(clientes.map(c => c.vendedor).filter(Boolean))].sort();
+    const cats = [...new Set(clientes.flatMap(c => c.fams.map(f => f.nome)))].sort();
+    const sV = document.getElementById('fVend'), sC = document.getElementById('fCat');
+    const antV = sV.value, antC = sC.value;
+    sV.innerHTML = '<option value="">Todos</option>' + vends.map(v => {
+      const inat = clientes.some(c => c.vendedor === v && c.orfa);
+      return `<option value="${esc(v)}">${esc(v)}${inat ? ' (inativo)' : ''}</option>`;
+    }).join('');
+    sC.innerHTML = '<option value="">Todas</option>' + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+    if (vends.includes(antV)) sV.value = antV;
+    if (cats.includes(antC)) sC.value = antC;
+  }
+
+  function obterListaFiltrada() {
+    const q = norm(document.getElementById('fBusca').value.trim());
+    const st = document.getElementById('fStatus').value;
+    const abc = document.getElementById('fAbc').value;
+    const vd = document.getElementById('fVend').value;
+    const ct = document.getElementById('fCat').value;
+
+    return clientes.filter(c => {
+      if (st === 'criticos' && (c.status === 'ativo' || c.status === 'nunca')) return false;
+      if (st === 'pedido' && !c.pedidoAberto) return false;
+      if (st === 'orfa' && !c.orfa) return false;
+      if (['ativo', 'atencao', 'risco', 'fuga', 'nunca'].includes(st) && c.status !== st) return false;
+      if (abc && c.abc !== abc) return false;
+      if (vd && c.vendedor !== vd) return false;
+      if (ct && !c.fams.some(f => f.nome === ct)) return false;
+      if (q) {
+        const texto = norm(`${c.cliente} ${c.cnpj} ${String(c.cnpj).replace(/\D/g, '')} ${c.cidade} ${c.uf} ${c.email} ${c.fams.map(f => f.nome).join(' ')}`);
+        if (!texto.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function filtrarPorKpi(qual) {
+    const sel = document.getElementById('fStatus');
+    sel.value = (sel.value === qual) ? '' : qual;
+    renderizar();
+  }
+
+  function filtrarAbc(letra) {
+    const sel = document.getElementById('fAbc');
+    sel.value = (sel.value === letra) ? '' : letra;
+    renderizar();
+  }
+
+  function limparFiltros() {
+    ['fBusca', 'fStatus', 'fAbc', 'fVend', 'fCat'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('quickHits').style.display = 'none';
+    renderizar();
+  }
+
+  function aoBuscar() {
+    const q = norm(document.getElementById('fBusca').value.trim());
+    const box = document.getElementById('quickHits');
+    if (q.length >= 2) {
+      const achados = clientes.filter(c => norm(c.cliente + ' ' + c.cnpj + ' ' + String(c.cnpj).replace(/\D/g, '')).includes(q)).slice(0, 5);
+      if (achados.length) {
+        box.style.display = 'flex';
+        box.innerHTML = `<span style="font-size:12px;color:var(--sub)">Ficha rápida:</span>` +
+          achados.map(c => `<span class="hit-pill"><strong>${esc(c.cliente)}</strong><button class="btn-sec btn-mini" onclick="abrirFicha('${c.id}')">Abrir 360°</button></span>`).join('');
+      } else box.style.display = 'none';
+    } else box.style.display = 'none';
+    renderizar();
+  }
+
+  function tagsCliente(c) {
+    let h = '';
+    if (c.pedidoAberto) h += `<span class="tag tag-pedido" title="Pedido aguardando entrega desde ${fmtData(c.pedidoAberto)} — não cobre reposição!">📦 Pedido em Aberto</span>`;
+    if (c.orfa) h += `<span class="tag tag-orfa" title="O vendedor ${esc(c.vendedor)} está inativo — redistribua este cliente">⚠️ Carteira Órfã</span>`;
+    return h;
+  }
+
+  function renderizar() {
+    if (!clientes.length) return desenharVazio();
+
+    // KPIs globais (somente clientes que já compraram)
+    const compradores = clientes.filter(c => c.status !== 'nunca');
+    const tot = compradores.length || 1;
+    let cAt = 0, cAten = 0, cRis = 0, cFug = 0, recJogo = 0, comPedidoFora = 0;
+    compradores.forEach(c => {
+      if (c.status === 'ativo') { cAt++; return; }
+      if (c.pedidoAberto) comPedidoFora++;
+      else recJogo += c.mediaMes;
+      if (c.status === 'atencao') cAten++;
+      else if (c.status === 'risco') cRis++;
+      else cFug++;
+    });
+
+    document.getElementById('vReceitaRisco').textContent = fmtBRL(recJogo);
+    document.getElementById('vReceitaSub').textContent = `${cAten + cRis + cFug} clientes fora do ciclo` + (comPedidoFora ? ` · ${comPedidoFora} c/ pedido em aberto não somados` : '');
+    document.getElementById('vAtivo').textContent = cAt;
+    document.getElementById('pAtivo').textContent = Math.round(cAt / tot * 100) + '%';
+    document.getElementById('vAtencao').textContent = cAten;
+    document.getElementById('pAtencao').textContent = Math.round(cAten / tot * 100) + '%';
+    document.getElementById('vRisco').textContent = cRis;
+    document.getElementById('pRisco').textContent = Math.round(cRis / tot * 100) + '%';
+    document.getElementById('vFuga').textContent = cFug;
+    document.getElementById('pFuga').textContent = Math.round(cFug / tot * 100) + '%';
+
+    const filtroAtual = document.getElementById('fStatus').value;
+    const abcAtual = document.getElementById('fAbc').value;
+    ['criticos', 'ativo', 'atencao', 'risco', 'fuga'].forEach(k => {
+      const el = document.getElementById('kpiCard_' + k);
+      if (el) el.classList.toggle('active-filter', filtroAtual === k);
+    });
+
+    // Pílulas de inteligência
+    const nPed = clientes.filter(c => c.pedidoAberto).length;
+    const nOrf = clientes.filter(c => c.orfa).length;
+    const nNun = clientes.filter(c => c.status === 'nunca').length;
+    const curvaA = clientes.filter(c => c.abc === 'A');
+    const partA = curvaA.reduce((s, c) => s + c.partPct, 0);
+    const pill = (on, onclick, html, title) => `<span class="ins-pill ${on ? 'on' : ''}" onclick="${onclick}" title="${esc(title)}">${html}</span>`;
+    document.getElementById('insights').innerHTML =
+      pill(abcAtual === 'A', "filtrarAbc('A')", `🅰️ Curva A: <b>${curvaA.length}</b> clientes = ${partA.toFixed(0)}% do faturamento`, 'Seus clientes mais valiosos') +
+      pill(filtroAtual === 'pedido', "filtrarPorKpi('pedido')", `📦 Pedido em Aberto: <b>${nPed}</b>`, 'Já compraram e aguardam entrega — não cobre reposição') +
+      pill(filtroAtual === 'orfa', "filtrarPorKpi('orfa')", `⚠️ Carteira Órfã: <b>${nOrf}</b>`, 'Clientes de vendedores inativos — redistribua') +
+      pill(filtroAtual === 'nunca', "filtrarPorKpi('nunca')", `⚪ Nunca Comprou: <b>${nNun}</b>`, 'Cadastrados sem faturamento válido — oportunidade de prospecção');
+
+    const lista = obterListaFiltrada();
+    document.getElementById('contadorLinhas').textContent = `${lista.length} cliente(s) exibido(s)`;
+
+    const tb = document.getElementById('tbCorpo');
+    if (!lista.length) {
+      tb.innerHTML = `<tr><td colspan="8" class="empty">Nenhum cliente corresponde aos filtros selecionados.</td></tr>`;
+      return;
+    }
+
+    const maxDias = Math.max(estado.regua.risco * 1.3, 120);
+    tb.innerHTML = lista.map(c => {
+      const nunca = c.status === 'nunca';
+      const pct = nunca ? 0 : Math.min(100, Math.round((c.dias / maxDias) * 100));
+      const jaContatado = estado.contatadosHoje[c.id];
+      const tags = tagsCliente(c);
+      return `
+        <tr>
+          <td>
+            <span class="st st-${c.status}">${c.stLabel}</span>
+            ${jaContatado ? `<div style="font-size:10.5px;color:#15803d;margin-top:3px;font-weight:600">✓ Contatado ${fmtData(jaContatado)}</div>` : ''}
+          </td>
+          <td>
+            ${c.abc ? `<span class="abc abc-${c.abc}" title="Curva ${c.abc} · ${c.partPct.toFixed(1)}% do faturamento">${c.abc}</span>` : ''}
+            <strong style="cursor:pointer;color:var(--navy)" onclick="abrirFicha('${c.id}')">${esc(c.cliente)}</strong>
+            <div style="font-size:11.5px;color:var(--sub)">
+              ${c.cidade ? esc(c.cidade) + (c.uf ? '/' + esc(c.uf) : '') : esc(c.uf)}
+              ${c.cnpj ? ' · CNPJ ' + esc(c.cnpj) : ''}
+            </div>
+            ${tags ? `<div class="tags-row">${tags}</div>` : ''}
+          </td>
+          <td>${esc(c.vendedor)}${c.orfa ? '<div style="font-size:10.5px;color:#92400e;font-weight:700">vendedor inativo</div>' : ''}</td>
+          <td>${fmtData(c.ult)}</td>
+          <td class="num">
+            ${nunca ? '—' : `<strong>${c.dias}d</strong><span class="bar-risk"><i style="width:${pct}%;background:${c.corBarra}"></i></span>`}
+          </td>
+          <td class="num"><strong>${nunca ? '—' : fmtBRL(c.mediaMes)}</strong></td>
+          <td class="num">${fmtBRL(c.total)} <span style="font-size:11px;color:var(--sub)">(${c.pedidos}x)</span></td>
+          <td class="noprint">
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              <button class="btn-whats" onclick="abrirContato('${c.id}','whats')">💬 WhatsApp</button>
+              ${c.email ? `<button class="btn-mail" onclick="abrirContato('${c.id}','email')">✉️ E-mail</button>` : ''}
+              <button class="btn-sec btn-mini" onclick="abrirFicha('${c.id}')">📊 Ficha</button>
+              <button class="btn-sec btn-mini" onclick="consultarCnpjModal('${c.id}')">🔍 CNPJ</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function desenharVazio() {
+    ['vAtivo', 'vAtencao', 'vRisco', 'vFuga'].forEach(id => document.getElementById(id).textContent = '0');
+    ['pAtivo', 'pAtencao', 'pRisco', 'pFuga'].forEach(id => document.getElementById(id).textContent = '0%');
+    document.getElementById('vReceitaRisco').textContent = fmtBRL(0);
+    document.getElementById('vReceitaSub').textContent = 'Soma da média mensal de quem passou do prazo';
+    document.getElementById('insights').innerHTML = '';
+    document.getElementById('contadorLinhas').textContent = '0 clientes listados';
+    document.getElementById('tbCorpo').innerHTML = `
+      <tr>
+        <td colspan="8" class="empty">
+          <h3>Bem-vindo ao seu Radar de Retenção de Clientes</h3>
+          <p style="max-width:540px;margin:0 auto 16px">Suba uma planilha Excel (.xlsx) ou CSV exportada do seu ERP (Bling, Tiny, Omie, Totvs, SAP, Sankhya ou planilha própria) ou veja o sistema em ação agora:</p>
+          <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+            <button class="btn-primary" onclick="carregarDemo()">⚡ Carregar Carteira de Demonstração</button>
+            <button class="btn-sec" onclick="abrirComoUsar()">❓ Como Usar (1 min)</button>
+          </div>
+        </td>
+      </tr>
+    `;
+  }
+
+  // ==================== FICHA 360 DO CLIENTE ====================
+  function corDias(d) {
+    const r = estado.regua;
+    if (d <= r.ativo) return 'ativo';
+    if (d <= r.atencao) return 'atencao';
+    if (d <= r.risco) return 'risco';
+    return 'fuga';
+  }
+
+  function abrirFicha(id) {
+    const c = clientes.find(x => x.id === id);
+    if (!c) return;
+    const nunca = c.status === 'nunca';
+    const r = estado.regua;
+
+    // Famílias "esquecidas": cliente segue comprando, mas parou de levar uma linha que já comprava
+    const esquecidas = nunca ? [] : c.fams.filter(f => f.nome !== 'Geral' && f.dias > r.atencao && f.dias - c.dias > r.ativo);
+
+    let avisos = '';
+    if (c.pedidoAberto) avisos += `<div class="callout callout-blue">📦 <strong>Pedido em aberto</strong> desde ${fmtData(c.pedidoAberto)} — o cliente já comprou e aguarda entrega. Antes de cobrar reposição, confirme o status da entrega.</div>`;
+    if (c.orfa) avisos += `<div class="callout callout-amber">⚠️ <strong>Carteira Órfã:</strong> o vendedor <strong>${esc(c.vendedor)}</strong> está inativo. Redistribua este cliente para outro vendedor o quanto antes.</div>`;
+    if (esquecidas.length) avisos += `<div class="callout callout-green">💡 <strong>Oportunidade de mix:</strong> o cliente parou de comprar ${esquecidas.slice(0, 3).map(f => `<strong>${esc(f.nome)}</strong> (há ${f.dias} dias)`).join(', ')}. Ofereça essa linha no próximo contato.</div>`;
+    if (nunca) {
+      const motivos = Object.keys(c.motivos || {});
+      const txtMot = motivos.some(m => m !== 'sem-faturamento')
+        ? ' As notas encontradas foram canceladas, devolvidas por completo ou eram apenas remessas — por isso não contam como compra.'
+        : '';
+      avisos += `<div class="callout callout-gray">⚪ <strong>Nunca comprou de verdade.</strong> Cliente cadastrado sem faturamento válido na base.${txtMot} Use os scripts de prospecção no WhatsApp${c.email ? ' ou E-mail' : ''}.</div>`;
+    }
+
+    const box = document.getElementById('fichaContainer');
+    box.innerHTML = `
+      <section class="card ficha-card">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              ${c.abc ? `<span class="abc abc-${c.abc}" style="width:26px;height:26px;font-size:13px">${c.abc}</span>` : ''}
+              <h2 style="font-size:19px;color:var(--navy-2)">${esc(c.cliente)}</h2>
+              <span class="st st-${c.status}">${c.stLabel}${nunca ? '' : ` (${c.dias} dias sem comprar)`}</span>
+              ${tagsCliente(c)}
+            </div>
+            <p style="font-size:12.5px;color:var(--sub);margin-top:4px">
+              Vendedor: <strong>${esc(c.vendedor)}</strong>${c.orfa ? ' (inativo)' : ''}
+              ${c.cidade || c.uf ? ` · ${esc(c.cidade)}${c.uf ? '/' + esc(c.uf) : ''}` : ''}
+              ${c.cnpj ? ` · CNPJ: ${esc(c.cnpj)}` : ''}
+              ${c.telefone ? ` · 📞 ${esc(c.telefone)}` : ''}
+              ${c.email ? ` · ✉️ ${esc(c.email)}` : ''}
+              ${c.pri ? ` · Cliente desde ${fmtData(c.pri)}` : ''}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap" class="noprint">
+            <button class="btn-whats" onclick="abrirContato('${c.id}','whats')">💬 WhatsApp</button>
+            ${c.email ? `<button class="btn-mail" onclick="abrirContato('${c.id}','email')">✉️ E-mail</button>` : ''}
+            <button class="btn-sec btn-mini" onclick="consultarCnpjModal('${c.id}')">🔍 Receita Federal</button>
+            <button class="btn-sec btn-mini" onclick="document.getElementById('fichaContainer').innerHTML=''">Fechar ✕</button>
+          </div>
+        </div>
+
+        <div class="ficha-stats">
+          <div class="fs"><span>Total Comprado</span><strong>${fmtBRL(c.total)}</strong></div>
+          <div class="fs"><span>Média / Mês</span><strong>${nunca ? '—' : fmtBRL(c.mediaMes)}</strong></div>
+          <div class="fs"><span>Curva ABC</span><strong>${c.abc ? `Curva ${c.abc} · ${c.partPct.toFixed(1)}%` : '—'}</strong></div>
+          <div class="fs"><span>Compras Válidas</span><strong>${c.pedidos}x</strong></div>
+        </div>
+
+        ${avisos}
+
+        ${nunca ? '' : `
+        <div class="ficha-grid">
+          <div class="mini-box">
+            <h4>📦 Radar por Categoria / Família</h4>
+            <table>
+              <thead><tr><th>Categoria</th><th class="num">Sem comprar há</th><th class="num">Total Comprado</th></tr></thead>
+              <tbody>
+                ${c.fams.map(f => `
+                  <tr>
+                    <td><strong>${esc(f.nome)}</strong> <span style="font-size:11px;color:var(--sub)">(${f.qtd}x)</span></td>
+                    <td class="num"><span class="st st-${corDias(f.dias)}">${f.dias} dias</span></td>
+                    <td class="num">${fmtBRL(f.valor)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="mini-box">
+            <h4>🧾 Últimas Compras Válidas na Base</h4>
+            <table>
+              <thead><tr><th>Data</th><th>Categoria</th><th class="num">Valor</th></tr></thead>
+              <tbody>
+                ${c.historico.slice(0, 8).map(h => `
+                  <tr>
+                    <td>${fmtData(h.data)}</td>
+                    <td>${esc(h.categoria)}</td>
+                    <td class="num" ${h.valor < 0 ? 'style="color:#b91c1c"' : ''}>${fmtBRL(h.valor)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`}
+      </section>
+    `;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // ==================== CONTATO: WHATSAPP E E-MAIL (3 SCRIPTS CADA) ====================
+  let clienteModalAtual = null;
+  let canalAtual = 'whats';
+  let tplAtual = 1;
+
+  function gerarScript(c, tipo, canal) {
+    const emp = estado.empresa && estado.empresa !== 'RadarClientes PRO' ? estado.empresa : 'nossa empresa';
+    const assinatura = canal === 'email' ? `\n\nAtenciosamente,\n${c.vendedor && c.vendedor !== 'Carteira Geral' && !c.orfa ? c.vendedor : '[Seu nome]'}\n${emp}` : '';
+    const saud = canal === 'email' ? `Olá, equipe da ${c.cliente}, tudo bem?` : `Olá, pessoal da ${c.cliente}! Tudo bem por aí?`;
+
+    if (c.status === 'nunca') {
+      if (tipo === 1) return {
+        assunto: `Apresentação ${emp} para ${c.cliente}`,
+        texto: `${saud}\n\nAqui é da ${emp}. Vi que vocês estão cadastrados conosco, mas ainda não tivemos a oportunidade de fazer o primeiro pedido juntos.\n\nPosso te enviar nosso catálogo e a tabela atualizada para vocês conhecerem, sem compromisso?${assinatura}`
+      };
+      if (tipo === 2) return {
+        assunto: `Condição especial de primeira compra — ${c.cliente}`,
+        texto: `${saud}\n\nLiberamos uma condição especial para o primeiro pedido de novos parceiros e lembrei da ${c.cliente}.\n\nSe tiverem alguma cotação em andamento, me mandem a lista que eu monto uma proposta competitiva hoje mesmo!${assinatura}`
+      };
+      return {
+        assunto: `Proposta sob medida para ${c.cliente}`,
+        texto: `${saud}\n\nGostaria de entender melhor a operação de vocês: quais produtos mais compram hoje e com qual frequência?\n\nCom essas informações consigo montar uma proposta que realmente faça sentido para a ${c.cliente}. Podemos conversar 5 minutos esta semana?${assinatura}`
+      };
+    }
+
+    const topItem = c.fams[0] && c.fams[0].nome !== 'Geral' ? ` (especialmente na linha de ${c.fams[0].nome})` : '';
+    const r = estado.regua;
+    const esquecida = c.fams.find(f => f.nome !== 'Geral' && f.dias > r.atencao && f.dias - c.dias > r.ativo);
+    const ganchoMix = esquecida ? `\n\nNotei também que faz ${esquecida.dias} dias que vocês não levam ${esquecida.nome} — quer que eu inclua na cotação?` : '';
+
+    if (tipo === 1) return {
+      assunto: `${c.cliente}: reposição de estoque com prioridade no atendimento`,
+      texto: `${saud}\n\nEstava revisando nossa carteira hoje e vi que já faz ${c.dias} dias desde o último pedido de vocês conosco (${fmtData(c.ult)}).\n\nComo está o giro de estoque por aí${topItem}? Se precisarem cotar reposição para essa semana, consigo priorizar o atendimento de vocês!${ganchoMix}${assinatura}`
+    };
+    if (tipo === 2) return {
+      assunto: `Condição comercial especial para ${c.cliente}`,
+      texto: `${saud}\n\nAqui é da ${emp}. Liberamos uma condição comercial diferenciada essa semana${topItem} e lembrei da ${c.cliente}, já que não faturamos juntos desde ${fmtData(c.ult)}.\n\nPosso te enviar nossa tabela atualizada, sem compromisso, para vocês compararem?${assinatura}`
+    };
+    return {
+      assunto: `${c.cliente}, podemos melhorar algo no nosso atendimento?`,
+      texto: `${saud}\n\nSentimos falta dos pedidos de vocês nos últimos ${c.dias} dias e queria ouvir com sinceridade: aconteceu algum detalhe de prazo, preço ou atendimento da nossa parte, ou é só um momento de estoque cheio?\n\nSua resposta me ajuda muito a melhorar. Contem comigo no que precisarem!${assinatura}`
+    };
+  }
+
+  function abrirContato(id, canal) {
+    const c = clientes.find(x => x.id === id);
+    if (!c) return;
+    clienteModalAtual = c;
+    canalAtual = canal;
+    tplAtual = 1;
+    const nunca = c.status === 'nunca';
+    const nomes = nunca
+      ? ['1. Apresentação', '2. Primeira Compra', '3. Entender Necessidade']
+      : ['1. Reposição Consultiva', '2. Condição Especial', '3. Pesquisa Sincera (Fuga)'];
+    const s = gerarScript(c, 1, canal);
+
+    let aviso = '';
+    if (c.pedidoAberto) aviso += `<div class="callout callout-blue" style="margin:0 0 12px">📦 Este cliente tem <strong>pedido em aberto</strong> desde ${fmtData(c.pedidoAberto)}. Evite cobrar reposição — talvez ele esteja só aguardando a entrega.</div>`;
+    if (c.orfa) aviso += `<div class="callout callout-amber" style="margin:0 0 12px">⚠️ <strong>Carteira Órfã:</strong> o vendedor ${esc(c.vendedor)} está inativo. Apresente o novo responsável pelo atendimento na mensagem.</div>`;
+
+    const subtitulo = nunca
+      ? `<strong>${esc(c.cliente)}</strong> · ⚪ Nunca comprou — prospecção`
+      : `<strong>${esc(c.cliente)}</strong> · ${c.dias} dias sem comprar · Média de ${fmtBRL(c.mediaMes)}/mês`;
+
+    const camposCanal = canal === 'whats' ? `
+      <div class="field">
+        <label>WhatsApp com DDD (apenas números — pode editar na hora)</label>
+        <input type="text" id="wFone" value="${esc(c.telefone || '')}" placeholder="Ex.: 11999998888" />
+      </div>` : `
+      <div class="field">
+        <label>Para (e-mail do cliente)</label>
+        <input type="email" id="wPara" value="${esc(c.email || '')}" placeholder="compras@cliente.com.br" />
+      </div>
+      <div class="field" style="margin-top:10px">
+        <label>Assunto</label>
+        <input type="text" id="wAssunto" value="${esc(s.assunto)}" />
+      </div>`;
+
+    abrirModal(`
+      <h3>${canal === 'whats' ? '💬 Abordar Cliente via WhatsApp' : '✉️ Abordar Cliente via E-mail'}</h3>
+      <p class="sub">${subtitulo}</p>
+      ${aviso}
+      <div class="tpl-chips">
+        ${nomes.map((n, i) => `<span class="chip ${i === 0 ? 'on' : ''}" id="ch${i + 1}" onclick="trocarTpl(${i + 1})">${n}</span>`).join('')}
+      </div>
+      ${camposCanal}
+      <div class="field" style="margin-top:10px">
+        <label>Mensagem personalizada (pode editar)</label>
+        <textarea id="wMsg" rows="${canal === 'whats' ? 7 : 9}">${esc(s.texto)}</textarea>
+      </div>
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="copiarMsg(this)">📋 Copiar Texto</button>
+        ${canal === 'whats'
+          ? `<button class="btn-whats" style="padding:9px 16px;font-size:13px" onclick="dispararWhats()">🚀 Abrir WhatsApp e Marcar Contato</button>`
+          : `<button class="btn-mail" style="padding:9px 16px;font-size:13px" onclick="dispararEmail()">🚀 Abrir E-mail e Marcar Contato</button>`}
+      </div>
+    `);
+  }
+
+  // Atalhos mantidos por compatibilidade
+  function abrirWhatsModal(id) { abrirContato(id, 'whats'); }
+  function abrirEmailModal(id) { abrirContato(id, 'email'); }
+
+  function trocarTpl(n) {
+    tplAtual = n;
+    [1, 2, 3].forEach(i => document.getElementById('ch' + i).classList.toggle('on', i === n));
+    const s = gerarScript(clienteModalAtual, n, canalAtual);
+    document.getElementById('wMsg').value = s.texto;
+    const a = document.getElementById('wAssunto');
+    if (a) a.value = s.assunto;
+  }
+
+  function copiarMsg(btn) {
+    const assunto = document.getElementById('wAssunto');
+    const txt = (assunto ? 'Assunto: ' + assunto.value + '\n\n' : '') + document.getElementById('wMsg').value;
+    const ok = () => { btn.textContent = '✅ Copiado!'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(ok).catch(() => { fallbackCopiar(txt); ok(); });
+    } else { fallbackCopiar(txt); ok(); }
+  }
+  function fallbackCopiar(txt) {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+  }
+
+  function marcarContato() {
+    if (!clienteModalAtual) return;
+    estado.contatadosHoje[clienteModalAtual.id] = hojeISO();
+    salvarLocal();
+    renderizar();
+  }
+
+  function dispararWhats() {
+    const fone = document.getElementById('wFone').value.replace(/\D/g, '');
+    const msg = document.getElementById('wMsg').value;
+    marcarContato();
+    const url = fone
+      ? `https://wa.me/${fone.startsWith('55') && fone.length >= 12 ? fone : '55' + fone}?text=${encodeURIComponent(msg)}`
+      : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+    window.open(url, '_blank', 'noopener');
+    fecharModal();
+  }
+
+  function dispararEmail() {
+    const para = document.getElementById('wPara').value.trim();
+    const assunto = document.getElementById('wAssunto').value;
+    const msg = document.getElementById('wMsg').value;
+    marcarContato();
+    const url = `mailto:${encodeURIComponent(para).replace(/%40/g, '@')}?subject=${encodeURIComponent(assunto)}&body=${encodeURIComponent(msg)}`;
+    window.location.href = url;
+    fecharModal();
+  }
+
+  // ==================== CONSULTA CNPJ (BRASILAPI — requer internet) ====================
+  async function consultarCnpjModal(id, docManual) {
+    const c = clientes.find(x => x.id === id) || { id, cliente: 'Consulta Avulsa', cnpj: '' };
+    const doc = String(docManual ?? c.cnpj ?? '').replace(/\D/g, '');
+
+    if (doc.length !== 14) {
+      return abrirModal(`
+        <h3>🔍 Consultar Situação na Receita Federal</h3>
+        <p class="sub">Informe o CNPJ de <strong>${esc(c.cliente)}</strong> para checar se a empresa está ATIVA e pegar o telefone cadastral (requer internet):</p>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="inpCnpjAvulso" placeholder="00.000.000/0001-00" />
+          <button class="btn-primary" onclick="consultarCnpjModal('${esc(c.id)}', document.getElementById('inpCnpjAvulso').value)">Consultar</button>
+        </div>
+        <div class="modal-foot"><button class="btn-sec" onclick="fecharModal()">Fechar</button></div>
+      `);
+    }
+
+    abrirModal(`<h3>🔍 Consultando Receita Federal...</h3><p class="sub">Buscando dados públicos do CNPJ ${doc}...</p>`);
+    try {
+      const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${doc}`);
+      if (!r.ok) throw new Error('CNPJ não encontrado na base pública ou serviço ocupado no momento.');
+      const j = await r.json();
+      const ativa = /ATIVA/i.test(j.descricao_situacao_cadastral);
+      abrirModal(`
+        <h3>🏢 Ficha Cadastral — Receita Federal</h3>
+        <p class="sub">${esc(c.cliente)}</p>
+        <span class="st ${ativa ? 'st-ativo' : 'st-fuga'}">Situação: ${esc(j.descricao_situacao_cadastral || 'N/D')}</span>
+        <dl class="cnpj-dl">
+          <dt>Razão Social</dt><dd><strong>${esc(j.razao_social)}</strong></dd>
+          <dt>Nome Fantasia</dt><dd>${esc(j.nome_fantasia || '—')}</dd>
+          <dt>Atividade (CNAE)</dt><dd>${esc(j.cnae_fiscal_descricao || '—')}</dd>
+          <dt>Cidade / UF</dt><dd>${esc(j.municipio)} / ${esc(j.uf)}</dd>
+          <dt>Telefone Receita</dt><dd>${esc(j.ddd_telefone_1 || '—')}</dd>
+          <dt>E-mail Receita</dt><dd>${esc(j.email || '—')}</dd>
+          <dt>Capital Social</dt><dd>${fmtBRL(j.capital_social || 0)}</dd>
+        </dl>
+        ${!ativa ? '<div class="callout callout-amber">⚠️ Empresa não está ATIVA na Receita — considere tirar este cliente da sua lista de cobrança.</div>' : ''}
+        <div class="modal-foot"><button class="btn-sec" onclick="fecharModal()">Fechar</button></div>
+      `);
+    } catch (e) {
+      abrirModal(`
+        <h3>⚠️ Consulta Indisponível</h3>
+        <p class="sub">${esc(e.message || 'Sem conexão com a internet no momento.')}</p>
+        <div class="modal-foot"><button class="btn-sec" onclick="fecharModal()">Fechar</button></div>
+      `);
+    }
+  }
+
+  // ==================== PEDIDOS EM ABERTO (LISTA RÁPIDA COLADA) ====================
+  function abrirPedidosManual() {
+    abrirModal(`
+      <h3>📦 Clientes com Pedido em Aberto</h3>
+      <p class="sub">Sua planilha não tem a coluna de pedido em aberto? Cole aqui uma lista rápida (um cliente por linha — <strong>nome ou CNPJ</strong>). Eles ganham o selo azul <span class="tag tag-pedido">📦 Pedido em Aberto</span> para ninguém cobrar quem já comprou e aguarda entrega.</p>
+      <div class="field">
+        <label>Clientes com pedido aguardando entrega</label>
+        <textarea id="txtPedidos" rows="8" placeholder="Ex.:&#10;Distribuidora Exemplo Ltda&#10;12.345.678/0001-00">${esc((estado.pedidosManual || []).join('\n'))}</textarea>
+      </div>
+      <p style="font-size:12px;color:var(--sub);margin-top:8px">${estado.pedidosManualEm ? `Lista atualizada em ${fmtData(estado.pedidosManualEm)}.` : 'Nenhuma lista salva ainda.'} Atualize sempre que os pedidos forem entregues.</p>
+      <div class="modal-foot">
+        <button class="btn-sec" style="color:#b91c1c" onclick="salvarPedidosManual(true)">🗑️ Limpar Lista</button>
+        <button class="btn-primary" onclick="salvarPedidosManual(false)">✅ Salvar e Aplicar</button>
+      </div>
+    `);
+  }
+
+  function salvarPedidosManual(limpar) {
+    const linhas = limpar ? [] : document.getElementById('txtPedidos').value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    estado.pedidosManual = linhas;
+    estado.pedidosManualEm = linhas.length ? hojeISO() : '';
+    salvarLocal();
+    fecharModal();
+    consolidarCarteira();
+    toast(linhas.length ? `📦 ${clientes.filter(c => c.pedidoAberto).length} cliente(s) marcados com Pedido em Aberto` : 'Lista de pedidos em aberto limpa');
+  }
+
+  // ==================== COMO USAR (1 MIN) ====================
+  function abrirComoUsar() {
+    abrirModal(`
+      <h3>❓ Como Usar o RadarClientes PRO em 1 minuto</h3>
+      <p class="sub">Três passos. Sem cadastro, sem senha, sem mensalidade.</p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-n">1</div>
+          <h4>📤 Exporte do seu ERP</h4>
+          <p>Gere o relatório de <strong>Vendas / Notas Fiscais</strong> em Excel ou CSV (Bling, Tiny, Omie, Totvs, SAP, Sankhya ou planilha própria).</p>
+          <p style="margin-top:6px">Mínimo: <strong>Cliente, Data e Valor</strong>. Quanto mais colunas (CNPJ, WhatsApp, E-mail, Vendedor, Categoria, CFOP, Status da NF, Valor Devolvido, Pedido em Aberto), mais inteligente fica o radar.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <h4>📂 Importe e confirme</h4>
+          <p>Clique em <strong>Importar Excel ou CSV</strong>. O sistema identifica as colunas sozinho — só confira e mantenha marcado o <strong>Filtrar Falsos Ativos</strong>.</p>
+          <p style="margin-top:6px">Pronto: clientes classificados, Curva ABC montada e lista de prioridade pronta para o time ligar.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <h4>💾 Faça backup</h4>
+          <p>Seus dados ficam <strong>só neste navegador</strong>. Uma vez por semana, clique em <strong>💾 Backup → Baixar Backup</strong>.</p>
+          <p style="margin-top:6px">Trocou de computador? Abra este arquivo no novo PC e use <strong>Restaurar Backup</strong>.</p>
+        </div>
+      </div>
+      <div class="callout callout-blue">🎯 <strong>Rotina diária sugerida:</strong> clique no card vermelho <strong>Receita em Jogo</strong>, comece pelos clientes <span class="abc abc-A" style="width:18px;height:18px">A</span> e use os botões de WhatsApp ou E-mail com os scripts prontos. Clientes com <span class="tag tag-pedido">📦 Pedido em Aberto</span> não precisam de cobrança.</div>
+      <div class="callout callout-gray">🔄 <strong>Para atualizar:</strong> basta importar a planilha nova — ela substitui a anterior e mantém o histórico de quem você já contatou.</div>
+      <div class="modal-foot">
+        <button class="btn-sec" onclick="baixarModelo()">📄 Baixar Planilha Modelo</button>
+        <button class="btn-primary" onclick="fecharModal()">Entendi, vamos lá!</button>
+      </div>
+    `, true);
+  }
+
+  // ==================== BACKUP, EXPORTAÇÃO E PDF ====================
+  function abrirModalBackup() {
+    abrirModal(`
+      <h3>💾 Backup e Segurança dos seus Dados</h3>
+      <p class="sub">Como o RadarClientes funciona 100% no seu computador sem nuvem externa, você pode salvar uma cópia de segurança para abrir em outro PC quando quiser.</p>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <button class="btn-primary" style="justify-content:center" onclick="exportarBackupJson()">⬇️ Baixar Backup Completo (.json)</button>
+        <label class="btn btn-sec" style="justify-content:center">
+          📂 Restaurar Arquivo de Backup (.json)
+          <input type="file" accept=".json" style="display:none" onchange="importarBackupJson(event)" />
+        </label>
+        <button class="btn-sec" style="color:#b91c1c;justify-content:center" onclick="zerarBase()">🗑️ Limpar Dados Salvos Neste Navegador</button>
+      </div>
+      <div class="modal-foot"><button class="btn-sec" onclick="fecharModal()">Fechar</button></div>
+    `);
+  }
+
+  function baixarArquivo(conteudo, nome, tipo) {
+    const blob = new Blob([conteudo], { type: tipo });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nome;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+  }
+
+  function exportarBackupJson() {
+    baixarArquivo(JSON.stringify(estado, null, 2), `Backup_RadarClientes_${hojeISO()}.json`, 'application/json');
+  }
+
+  function importarBackupJson(ev) {
+    const f = ev.target.files[0];
+    if (!f) return;
+    const rd = new FileReader();
+    rd.onload = (e) => {
+      try {
+        const obj = JSON.parse(e.target.result);
+        if (!Array.isArray(obj.vendas)) throw new Error('Arquivo inválido.');
+        estado = { ...estado, ...obj };
+        estado.regua = { ativo: 30, atencao: 60, risco: 90, ...(obj.regua || {}) };
+        estado.contatadosHoje = obj.contatadosHoje || {};
+        estado.pedidosManual = obj.pedidosManual || [];
+        document.getElementById('rAtivo').value = estado.regua.ativo;
+        document.getElementById('rAtencao').value = estado.regua.atencao;
+        document.getElementById('rRisco').value = estado.regua.risco;
+        salvarLocal();
+        aplicarCabecalhoEmpresa();
+        fecharModal();
+        consolidarCarteira();
+        toast('✅ Backup restaurado com sucesso');
+      } catch (err) { alert('Não foi possível restaurar este arquivo de backup.'); }
+    };
+    rd.readAsText(f);
+  }
+
+  function zerarBase() {
+    if (!confirm('Tem certeza que deseja apagar os dados salvos neste navegador?')) return;
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(STORAGE_KEY_V1);
+    estado.vendas = [];
+    estado.atualizadoEm = '';
+    estado.limpeza = null;
+    estado.contatadosHoje = {};
+    estado.pedidosManual = [];
+    estado.pedidosManualEm = '';
+    clientes = [];
+    document.getElementById('fichaContainer').innerHTML = '';
+    aplicarCabecalhoEmpresa();
+    fecharModal();
+    desenharVazio();
+  }
+
+  function celCsv(v) {
+    const s = String(v ?? '');
+    return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function exportarCsvAtaque() {
+    const lista = obterListaFiltrada();
+    if (!lista.length) return alert('Nenhum cliente na lista para exportar.');
+    const cab = ['Status', 'Curva ABC', 'Cliente', 'CNPJ', 'Telefone', 'E-mail', 'Cidade', 'UF', 'Vendedor',
+      'Carteira Orfa (Vendedor Inativo)', 'Pedido em Aberto', 'Ultima Compra', 'Dias Sem Comprar', 'Media Mensal', 'Total Comprado', 'Contatado Em'].join(';');
+    const lin = lista.map(c => [
+      c.stLabel.replace(/^[^\s]+\s/, ''), c.abc || '-', c.cliente, c.cnpj, c.telefone, c.email, c.cidade, c.uf, c.vendedor,
+      c.orfa ? 'Sim' : 'Nao', c.pedidoAberto ? 'Sim (' + fmtData(c.pedidoAberto) + ')' : 'Nao',
+      c.ult ? fmtData(c.ult) : '-', c.dias ?? '-',
+      c.mediaMes.toFixed(2).replace('.', ','), c.total.toFixed(2).replace('.', ','),
+      estado.contatadosHoje[c.id] ? fmtData(estado.contatadosHoje[c.id]) : ''
+    ].map(celCsv).join(';'));
+    baixarArquivo('﻿' + cab + '\n' + lin.join('\n'), `Lista_Ataque_${hojeISO()}.csv`, 'text/csv;charset=utf-8;');
+  }
+
+  function baixarModelo() {
+    const cab = 'Cliente;CNPJ;Telefone;E-mail;Vendedor;Status do Vendedor;Cidade;UF;Categoria;Data;Valor;CFOP;Status NF;Valor Devolvido;Data Ultimo Pedido Aberto';
+    const linhas = [
+      'Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Linha Premium;15/09/2026;18500,00;5102;Autorizada;0;',
+      'Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Insumos;10/11/2026;6200,00;5102;Autorizada;1200,00;20/11/2026',
+      'Distribuidora Exemplo Beta;;19900000002;;Vendedor 2;Inativo;Jundiaí;SP;Reposição;05/11/2026;12400,50;5102;Cancelada;0;',
+      'Indústria Exemplo Gama;;47900000003;;Vendedor 1;Ativo;Joinville;SC;Embalagens;;0;;;;'
+    ];
+    baixarArquivo('﻿' + cab + '\n' + linhas.join('\n'), 'Planilha_Modelo_RadarClientes.csv', 'text/csv;charset=utf-8;');
+  }
+
+  function imprimirRelatorio() {
+    document.getElementById('printData').textContent = 'Emitido em ' + new Date().toLocaleString('pt-BR');
+    window.print();
+  }
+
+  function abrirModal(html, largo) {
+    const box = document.getElementById('modalBox');
+    box.className = 'modal' + (largo ? ' wide' : '');
+    box.innerHTML = html;
+    document.getElementById('modalOverlay').style.display = 'flex';
+  }
+  function fecharModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharModal(); });
+
+  // ==================== DADOS DEMO (EMPRESAS 100% FICTÍCIAS) ====================
+  function carregarDemo() {
+    const hoje = new Date();
+    const d = (dias) => { const x = new Date(hoje); x.setDate(x.getDate() - dias); return isoLocal(x); };
+
+    const V1 = { vendedor: 'Rodrigo Alves', statusVendedor: 'Ativo' };
+    const V2 = { vendedor: 'Camila Ferreira', statusVendedor: 'Ativo' };
+    const V3 = { vendedor: 'Lucas Mendes', statusVendedor: 'Inativo' }; // vendedor desligado => carteira órfã
+
+    const medSul = { cliente: 'MedSul Distribuidora Hospitalar', telefone: '51900000101', email: 'compras@medsul.example', cidade: 'Porto Alegre', uf: 'RS', ...V2 };
+    const rota = { cliente: 'AutoPeças Rota Sul', telefone: '16900000102', email: 'suprimentos@rotasul.example', cidade: 'Ribeirão Preto', uf: 'SP', ...V1 };
+    const embala = { cliente: 'EmbalaMais Embalagens Flexíveis', telefone: '47900000103', email: 'compras@embalamais.example', cidade: 'Joinville', uf: 'SC', ...V3 };
+    const sabor = { cliente: 'Sabor do Campo Alimentos', telefone: '62900000104', email: '', cidade: 'Goiânia', uf: 'GO', ...V2 };
+    const bella = { cliente: 'Bella Essência Cosméticos', telefone: '41900000105', email: 'compras@bellaessencia.example', cidade: 'Curitiba', uf: 'PR', ...V1 };
+    const lab = { cliente: 'Laboratório Diagnóstico Alfa', telefone: '31900000106', email: 'adm@labalfa.example', cidade: 'Belo Horizonte', uf: 'MG', ...V3 };
+    const farma = { cliente: 'Rede Farma Bem Viver', telefone: '19900000107', email: 'compras@farmabemviver.example', cidade: 'Campinas', uf: 'SP', ...V2 };
+    const diesel = { cliente: 'Mecânica Diesel Forte', telefone: '34900000108', email: '', cidade: 'Uberlândia', uf: 'MG', ...V1 };
+    const trigo = { cliente: 'Panificadora Trigo de Ouro', telefone: '13900000109', email: '', cidade: 'Santos', uf: 'SP', ...V2 };
+    const ervas = { cliente: 'Ervas & Aromas Cosmética Natural', telefone: '48900000110', email: 'contato@ervasearomas.example', cidade: 'Florianópolis', uf: 'SC', ...V3 };
+    const vital = { cliente: 'VitalCare Suprimentos Médicos', telefone: '21900000111', email: 'compras@vitalcare.example', cidade: 'Niterói', uf: 'RJ', ...V2 };
+    const nordeste = { cliente: 'Atacadista Nordeste Embalagens', telefone: '81900000112', email: 'compras@nordesteemb.example', cidade: 'Recife', uf: 'PE', ...V1 };
+    const clinica = { cliente: 'Clínica Vida Plena', telefone: '11900000113', email: 'adm@vidaplena.example', cidade: 'São Paulo', uf: 'SP', ...V2 };
+    const merc = { cliente: 'Mercado Família Unida', telefone: '85900000114', email: '', cidade: 'Fortaleza', uf: 'CE', ...V1 };
+    const pneu = { cliente: 'AutoCenter Pneu Forte', telefone: '27900000115', email: '', cidade: 'Vitória', uf: 'ES', ...V3 };
+
+    const nf = (cli, categoria, dias, valor, extra = {}) => ({ ...cli, categoria, data: d(dias), valor, cfop: cli.uf === 'SP' ? '5102' : '6102', statusNF: 'Autorizada', valorDevolvido: 0, ...extra });
+
+    const brutos = [
+      // Curva A, ativo, compra recorrente
+      nf(nordeste, 'Embalagens', 5, 58400), nf(nordeste, 'Embalagens', 36, 54200), nf(nordeste, 'Insumos', 70, 51900),
+      nf(medSul, 'Descartáveis', 18, 42300), nf(medSul, 'Luvas e EPIs', 52, 39800), nf(medSul, 'Descartáveis', 88, 41200),
+      // Atenção + 📦 pedido em aberto (não cobrar!) + família esquecida
+      nf(rota, 'Reposição', 47, 21800, { dataPedidoAberto: d(6) }), nf(rota, 'Linha Premium', 95, 18400), nf(rota, 'Acessórios', 140, 9600),
+      // Em Risco + ⚠️ carteira órfã (vendedor inativo)
+      nf(embala, 'Embalagens', 74, 33500), nf(embala, 'Insumos', 128, 29900),
+      // Ativo — NF de simples faturamento (CFOP 5922) é ignorada
+      nf(sabor, 'Embalagens', 9, 27600), nf(sabor, 'Insumos', 40, 25100), nf(sabor, 'Embalagens', 2, 60000, { cfop: '5922' }),
+      // 🧹 Devolução completa há 12 dias NÃO conta como compra => cliente cai para Em Risco
+      nf(bella, 'Linha Premium', 12, 18900, { valorDevolvido: 18900 }), nf(bella, 'Linha Premium', 76, 16300), nf(bella, 'Acessórios', 131, 15200),
+      // Em Fuga + carteira órfã
+      nf(lab, 'Químicos', 160, 12400), nf(lab, 'Químicos', 220, 11800),
+      // Ativo com devolução parcial descontada
+      nf(farma, 'Descartáveis', 25, 15900, { valorDevolvido: 3900 }), nf(farma, 'Luvas e EPIs', 60, 14800),
+      // Em Fuga, mas com pedido em aberto (aguarda entrega)
+      nf(diesel, 'Reposição', 103, 9800, { dataPedidoAberto: d(3) }), nf(diesel, 'Reposição', 170, 8900),
+      // Atenção (cliente pequeno, curva C)
+      nf(trigo, 'Embalagens', 33, 4200), nf(trigo, 'Embalagens', 64, 3900), nf(trigo, 'Insumos', 97, 4100),
+      // Ativo, porém vendedor desligado => redistribuir
+      nf(ervas, 'Linha Premium', 20, 7600), nf(ervas, 'Acessórios', 58, 6900),
+      // 🧹 NF cancelada recente: sem o filtro pareceria "ativo"; com o filtro é Em Fuga
+      nf(vital, 'Descartáveis', 4, 22000, { statusNF: 'Cancelada' }), nf(vital, 'Descartáveis', 118, 19500), nf(vital, 'Luvas e EPIs', 150, 17300),
+      // ⚪ Nunca comprou (cadastro sem faturamento)
+      { ...clinica, categoria: '', data: '', valor: 0 },
+      { ...merc, categoria: '', data: '', valor: 0 },
+      { ...pneu, categoria: '', data: d(15), valor: 0 }
+    ];
+
+    const { registros, stats } = processarRegistros(brutos, true);
+    estado.vendas = registros;
+    estado.limpeza = stats;
+    estado.atualizadoEm = 'Modo Demonstração';
+    if (!estado.empresa || estado.empresa === 'RadarClientes PRO') estado.empresa = 'RadarClientes PRO';
+    salvarLocal();
+    aplicarCabecalhoEmpresa();
+    document.getElementById('fichaContainer').innerHTML = '';
+    limparFiltros();
+    consolidarCarteira();
+    toast(`⚡ Demo carregada · 🧹 ${stats.canceladas + stats.devCompletas + stats.cfop} registros sujos filtrados (NF cancelada, devolução completa e CFOP 5922)`);
+  }
+</script>
+
+<div id="trialBar" style="position:fixed;left:0;right:0;bottom:0;z-index:150;background:#0f172a;color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:center;font-size:13.5px;box-shadow:0 -6px 20px rgba(15,23,42,.25)">
+  <span>⏱️ <strong>Versão de teste</strong> — tempo restante: <strong id="trialTempo">10:00</strong> · até 300 linhas · sem exportação</span>
+  <a href="https://wrgestao.github.io/radarclientes/" target="_blank" rel="noopener" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;text-decoration:none">Comprar versão completa — R$ 147</a>
+</div>
+<div id="trialFim" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.92);align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fff;border-radius:18px;max-width:480px;width:100%;padding:32px;text-align:center">
+    <div style="font-size:40px">⏰</div>
+    <h2 style="font-size:22px;color:#0f172a;margin:8px 0">Seu teste de 10 minutos terminou</h2>
+    <p style="color:#475569;font-size:14px;margin-bottom:20px">Gostou do RadarClientes PRO? Garanta a licença vitalícia: sem mensalidade, sem limite de linhas, com exportação para Excel, PDF e backup.</p>
+    <a href="https://pay.kiwify.com.br/4JQ9X0G" target="_blank" rel="noopener" style="display:inline-block;background:#2563eb;color:#fff;padding:13px 24px;border-radius:10px;font-weight:700;text-decoration:none;font-size:15px">Comprar por R$ 147</a>
+    <p style="margin-top:14px"><a href="https://wrgestao.github.io/radarclientes/" target="_blank" rel="noopener" style="color:#2563eb;font-size:13px">Ver todos os recursos</a></p>
+  </div>
+</div>
+<script>
+  // ===== Limites da Versão de Teste =====
+  var TRIAL_MAX_LINHAS = 300;
+  var TRIAL_MINUTOS = 10;
+  var TRIAL_KEY = 'radar_clientes_trial_inicio';
+  (function () {
+    var inicio;
+    try { inicio = Number(localStorage.getItem(TRIAL_KEY)); } catch (e) {}
+    if (!inicio) { inicio = Date.now(); try { localStorage.setItem(TRIAL_KEY, String(inicio)); } catch (e) {} }
+    var fim = inicio + TRIAL_MINUTOS * 60000;
+    function encerrar() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+      estado.vendas = []; clientes = [];
+      document.getElementById('trialFim').style.display = 'flex';
+      document.getElementById('trialTempo').textContent = '00:00';
+      var ov = document.getElementById('modalOverlay'); if (ov) ov.style.display = 'none';
+    }
+    function tick() {
+      var resta = fim - Date.now();
+      if (resta <= 0) { encerrar(); return; }
+      var m = Math.floor(resta / 60000), s = Math.floor((resta % 60000) / 1000);
+      document.getElementById('trialTempo').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+      setTimeout(tick, 1000);
+    }
+    tick();
+  })();
+  document.body.style.paddingBottom = '56px';
+  function bloqueadoNoTeste(recurso) {
+    abrirModal('<h3>🔒 ' + recurso + ' — exclusivo da versão completa</h3>' +
+      '<p class="sub">Na licença vitalícia você exporta listas para Excel, gera PDF para reunião e faz backup dos seus dados, sem limite de linhas e sem mensalidade.</p>' +
+      '<div class="modal-foot"><button class="btn-sec" onclick="fecharModal()">Continuar testando</button>' +
+      '<a class="btn btn-primary" href="https://pay.kiwify.com.br/4JQ9X0G" target="_blank" rel="noopener">Comprar por R$ 147</a></div>');
+  }
+  exportarCsvAtaque = function () { bloqueadoNoTeste('Exportar para Excel'); };
+  imprimirRelatorio = function () { bloqueadoNoTeste('Relatório em PDF'); };
+  abrirModalBackup = function () { bloqueadoNoTeste('Backup'); };
+  exportarBackupJson = function () { bloqueadoNoTeste('Backup'); };
+  window.addEventListener('beforeprint', function () { document.body.style.visibility = 'hidden'; });
+  window.addEventListener('afterprint', function () { document.body.style.visibility = ''; });
+</script>
+</body>
+</html>
