@@ -1851,6 +1851,22 @@
   <span>⏱️ <strong>Versão de teste</strong> — tempo restante: <strong id="trialTempo">10:00</strong> · até 300 linhas · sem exportação</span>
   <a href="https://wrgestao.github.io/radarclientes/" target="_blank" rel="noopener" style="background:#2563eb;color:#fff;padding:7px 14px;border-radius:8px;font-weight:700;text-decoration:none">Comprar versão completa — R$ 147</a>
 </div>
+
+<div id="trialLead" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.92);align-items:center;justify-content:center;padding:20px">
+  <form id="leadForm" style="background:#fff;border-radius:18px;max-width:440px;width:100%;padding:30px" onsubmit="return enviarLead(event)">
+    <div style="font-size:12px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.05em">Teste grátis · 10 minutos</div>
+    <h2 style="font-size:22px;color:#0f172a;margin:6px 0 6px">Libere seu RadarClientes PRO</h2>
+    <p style="color:#475569;font-size:13.5px;margin-bottom:18px">Informe seu nome e e-mail para começar. Seus dados de vendas continuam 100% no seu computador.</p>
+    <div class="field"><label for="leadNome">Nome</label><input id="leadNome" type="text" required minlength="2" autocomplete="name" placeholder="Seu nome" /></div>
+    <div class="field" style="margin-top:10px"><label for="leadEmail">E-mail</label><input id="leadEmail" type="email" required autocomplete="email" placeholder="voce@empresa.com.br" /></div>
+    <label style="display:flex;gap:8px;align-items:flex-start;margin-top:14px;font-size:12px;color:#475569;cursor:pointer">
+      <input id="leadOk" type="checkbox" required />
+      <span>Concordo em receber contato da WR Gestão sobre o RadarClientes. Posso pedir a exclusão dos meus dados a qualquer momento por wagner@wrgestao.com.</span>
+    </label>
+    <button type="submit" id="leadBtn" class="btn-primary" style="width:100%;justify-content:center;margin-top:16px;padding:12px">Começar meu teste de 10 minutos</button>
+  </form>
+</div>
+
 <div id="trialFim" style="display:none;position:fixed;inset:0;z-index:300;background:rgba(15,23,42,.92);align-items:center;justify-content:center;padding:20px">
   <div style="background:#fff;border-radius:18px;max-width:480px;width:100%;padding:32px;text-align:center">
     <div style="font-size:40px">⏰</div>
@@ -1865,10 +1881,18 @@
   var TRIAL_MAX_LINHAS = 300;
   var TRIAL_MINUTOS = 10;
   var TRIAL_KEY = 'radar_clientes_trial_inicio';
-  (function () {
-    var inicio;
-    try { inicio = Number(localStorage.getItem(TRIAL_KEY)); } catch (e) {}
-    if (!inicio) { inicio = Date.now(); try { localStorage.setItem(TRIAL_KEY, String(inicio)); } catch (e) {} }
+  var LEAD_KEY = 'radar_clientes_trial_lead';
+  // Formulário Google que recebe os leads (respostas vão para a planilha do formulário)
+  var LEAD_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfHZ_2iFNvdg9O2J75cthnTbhwCmNkRfa0z9KqPh2-5l4IVHA/formResponse';
+  var LEAD_ENTRY_NOME = 'entry.1612473079';
+  var LEAD_ENTRY_EMAIL = 'entry.1621779707';
+
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function iniciarCronometro() {
+    var inicio = Number(lsGet(TRIAL_KEY));
+    if (!inicio) { inicio = Date.now(); lsSet(TRIAL_KEY, String(inicio)); }
     var fim = inicio + TRIAL_MINUTOS * 60000;
     function encerrar() {
       try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
@@ -1885,7 +1909,41 @@
       setTimeout(tick, 1000);
     }
     tick();
-  })();
+  }
+
+  function enviarLead(ev) {
+    ev.preventDefault();
+    var nome = document.getElementById('leadNome').value.trim();
+    var email = document.getElementById('leadEmail').value.trim();
+    if (nome.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { alert('Informe um nome e um e-mail válidos.'); return false; }
+    var btn = document.getElementById('leadBtn');
+    btn.disabled = true; btn.textContent = 'Liberando...';
+    var liberado = false;
+    var liberar = function () {
+      if (liberado) return; liberado = true;
+      lsSet(LEAD_KEY, JSON.stringify({ nome: nome, email: email, em: new Date().toISOString() }));
+      document.getElementById('trialLead').style.display = 'none';
+      iniciarCronometro();
+    };
+    if (LEAD_FORM_URL && LEAD_FORM_URL.indexOf('__') !== 0) {
+      var fd = new FormData();
+      fd.append(LEAD_ENTRY_NOME, nome);
+      fd.append(LEAD_ENTRY_EMAIL, email);
+      try { fetch(LEAD_FORM_URL, { method: 'POST', mode: 'no-cors', body: fd }).then(liberar, liberar); } catch (e) { liberar(); }
+      setTimeout(liberar, 4000); // não deixa o visitante preso se a internet estiver lenta
+    } else {
+      liberar();
+    }
+    return false;
+  }
+
+  if (lsGet(TRIAL_KEY) || lsGet(LEAD_KEY)) {
+    iniciarCronometro();
+  } else {
+    document.getElementById('trialLead').style.display = 'flex';
+    document.getElementById('trialTempo').textContent = '10:00';
+  }
+
   document.body.style.paddingBottom = '56px';
   function bloqueadoNoTeste(recurso) {
     abrirModal('<h3>🔒 ' + recurso + ' — exclusivo da versão completa</h3>' +
