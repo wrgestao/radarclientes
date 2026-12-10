@@ -1,0 +1,19 @@
+﻿Cliente;CNPJ;Telefone;E-mail;Vendedor;Status do Vendedor;Cidade;UF;Categoria;Data da Venda;Valor;CFOP;Status NF;Valor Devolvido;Data do Pedido em Aberto
+Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Linha Premium;15/09/2026;18500,00;5102;Autorizada;0,00;
+Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Insumos;10/11/2026;6200,00;5102;Autorizada;1200,00;
+Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Linha Premium;28/11/2026;15400,00;5102;Autorizada;0,00;
+Distribuidora Fictícia Beta S.A.;XX.XXX.XXX/0001-XX;21900000002;pedidos@beta.example;Vendedor 2;Ativo;Rio de Janeiro;RJ;Linha Premium;12/06/2026;42800,00;6102;Autorizada;0,00;
+Distribuidora Fictícia Beta S.A.;XX.XXX.XXX/0001-XX;21900000002;pedidos@beta.example;Vendedor 2;Ativo;Rio de Janeiro;RJ;Reposição;04/08/2026;31900,00;6102;Autorizada;0,00;
+Distribuidora Fictícia Beta S.A.;XX.XXX.XXX/0001-XX;21900000002;pedidos@beta.example;Vendedor 2;Ativo;Rio de Janeiro;RJ;Linha Premium;20/09/2026;38700,00;6102;Autorizada;0,00;
+Indústria Modelo Gama Ltda;XX.XXX.XXX/0001-XX;31900000003;suprimentos@gama.example;Vendedor 2;Ativo;Belo Horizonte;MG;Reposição;18/05/2026;22100,00;6102;Autorizada;0,00;
+Indústria Modelo Gama Ltda;XX.XXX.XXX/0001-XX;31900000003;suprimentos@gama.example;Vendedor 2;Ativo;Belo Horizonte;MG;Insumos;01/08/2026;19800,00;6102;Autorizada;0,00;
+Atacado Ilustrativo Delta Ltda;XX.XXX.XXX/0001-XX;41900000004;compras@delta.example;Vendedor 3;Inativo;Curitiba;PR;Reposição;22/08/2026;9700,00;6102;Autorizada;0,00;
+Atacado Ilustrativo Delta Ltda;XX.XXX.XXX/0001-XX;41900000004;compras@delta.example;Vendedor 3;Inativo;Curitiba;PR;Insumos;15/10/2026;11300,00;6102;Autorizada;0,00;
+Mercado Exemplo Épsilon ME;XX.XXX.XXX/0001-XX;51900000005;contato@epsilon.example;Vendedor 1;Ativo;Porto Alegre;RS;Insumos;02/09/2026;4800,00;6102;Autorizada;0,00;
+Mercado Exemplo Épsilon ME;XX.XXX.XXX/0001-XX;51900000005;contato@epsilon.example;Vendedor 1;Ativo;Porto Alegre;RS;Reposição;30/10/2026;5600,00;6102;Autorizada;0,00;05/12/2026
+Loja Teste Zeta Eireli;XX.XXX.XXX/0001-XX;11900000006;loja@zeta.example;Vendedor 4;Ativo;São Paulo;SP;Insumos;10/07/2026;7300,00;5102;Autorizada;0,00;
+Loja Teste Zeta Eireli;XX.XXX.XXX/0001-XX;11900000006;loja@zeta.example;Vendedor 4;Ativo;São Paulo;SP;Insumos;02/12/2026;6900,00;5102;Cancelada;0,00;
+Comercial Demonstração Eta Ltda;XX.XXX.XXX/0001-XX;61900000007;adm@eta.example;Vendedor 4;Ativo;Brasília;DF;Linha Premium;01/09/2026;12600,00;6102;Autorizada;0,00;
+Comercial Demonstração Eta Ltda;XX.XXX.XXX/0001-XX;61900000007;adm@eta.example;Vendedor 4;Ativo;Brasília;DF;Amostras;25/11/2026;850,00;6911;Autorizada;0,00;
+Empresa Exemplo Teta Ltda;XX.XXX.XXX/0001-XX;71900000008;financeiro@teta.example;Vendedor 3;Inativo;Salvador;BA;Reposição;08/10/2026;14200,00;6102;Autorizada;3100,00;
+Empresa Exemplo Teta Ltda;XX.XXX.XXX/0001-XX;71900000008;financeiro@teta.example;Vendedor 3;Inativo;Salvador;BA;Linha Premium;19/11/2026;16800,00;6102;Autorizada;0,00;
