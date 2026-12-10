@@ -1,4 +1,4 @@
-﻿Cliente;CNPJ;Telefone;E-mail;Vendedor;Status do Vendedor;Cidade;UF;Categoria;Data da Venda;Valor;CFOP;Status NF;Valor Devolvido;Data do Pedido em Aberto
+﻿Cliente;CNPJ/CPF;Telefone;E-mail;Vendedor;Status do Vendedor;Cidade;UF;Categoria;Data da Venda;Valor;CFOP;Status NF;Valor Devolvido;Data do Pedido em Aberto
 Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Linha Premium;15/09/2026;18500,00;5102;Autorizada;0,00;
 Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Insumos;10/11/2026;6200,00;5102;Autorizada;1200,00;
 Comercial Exemplo Alfa Ltda;XX.XXX.XXX/0001-XX;11900000001;compras@alfa.example;Vendedor 1;Ativo;Campinas;SP;Linha Premium;28/11/2026;15400,00;5102;Autorizada;0,00;
