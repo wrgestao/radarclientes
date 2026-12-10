@@ -186,6 +186,30 @@ document.getElementById('cxUm').innerHTML='Recuperar <strong style="color:#fff">
 </div>
 </section>
 
+<section id="depoimentos" hidden style="padding:88px 24px;background:#F8FAFC">
+<div style="max-width:1160px;margin:0 auto">
+<p style="margin:0 0 12px;display:inline-block;padding:6px 14px;border-radius:999px;background:#DCFCE7;color:#166534;font-size:13px;font-weight:700">Clientes Fundadores</p>
+<h2 style="margin:0 0 12px;font-size:40px">Quem já usa</h2>
+<p style="margin:0 0 36px;font-size:18px;color:#475569;max-width:720px">Depoimentos reais de quem usou o RadarClientes PRO com a própria carteira de clientes.</p>
+<div id="depoLista" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px"></div>
+</div>
+</section>
+<script>
+(function(){
+/* Para publicar um depoimento, acrescente um item na lista abaixo (só depoimentos reais e aprovados pelo cliente):
+   { texto: "o que a pessoa disse", nome: "Nome ou 'Cliente Fundador'", cargo: "Cargo · segmento · cidade/UF", resultado: "opcional, ex.: 12 clientes recuperados em 30 dias" } */
+var DEPOIMENTOS = [];
+if (!DEPOIMENTOS.length) return;
+var esc=function(t){return String(t||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+document.getElementById('depoLista').innerHTML = DEPOIMENTOS.map(function(d){
+ return '<figure style="margin:0;background:#fff;border:1px solid #E2E8F0;border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px">'+
+ (d.resultado?'<span style="align-self:flex-start;padding:4px 12px;border-radius:999px;background:#DCFCE7;color:#166534;font-size:13px;font-weight:700">'+esc(d.resultado)+'</span>':'')+
+ '<blockquote style="margin:0;font-size:17px;line-height:1.6;color:#0F172A">“'+esc(d.texto)+'”</blockquote>'+
+ '<figcaption style="color:#475569;font-size:14px"><strong style="color:#0F172A">'+esc(d.nome)+'</strong><br>'+esc(d.cargo)+'</figcaption></figure>';
+}).join('');
+document.getElementById('depoimentos').hidden = false;
+})();
+</script>
 <section style="padding:88px 24px" id="preco">
 <div style="max-width:560px;margin:0 auto;text-align:center">
 <h2 style="margin:0 0 12px;font-size:40px">Um pagamento. Uso vitalício.</h2>
