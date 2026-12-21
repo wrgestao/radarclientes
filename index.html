@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RadarClientes PRO — Descubra quais clientes pararam de comprar</title>
-<meta name="description" content="Importe a planilha de vendas do seu ERP e descubra em 30 segundos quem parou de comprar. Licença vitalícia, 100% offline, sem mensalidade.">
+<meta name="description" content="Importe a planilha de vendas do seu ERP e descubra em 30 segundos quem parou de comprar. Licença vitalícia, análise local sem internet e sem mensalidade; emissão da licença exige conexão.">
 <meta property="og:title" content="RadarClientes PRO — Edição Vitalícia">
 <meta property="og:description" content="Descubra em 30 segundos quais clientes pararam de comprar. Sem mensalidade. Faça o diagnóstico gratuito da sua carteira.">
 <meta property="og:image" content="capa.png">
@@ -49,6 +49,34 @@ header.sitehdr .navlinks{gap:20px!important}
 @media (max-width:430px){header.sitehdr .hdr-cta{font-size:14px!important;padding:0 12px!important}header.sitehdr .brandname{font-size:17px!important}}
 footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14px;border-top:1px solid var(--slate);font-family:Inter,"Segoe UI",system-ui,sans-serif;line-height:1.6}
 </style>
+<style id="wr-public-responsive">
+*,*::before,*::after{box-sizing:border-box}
+header.sitehdr .wrap,footer.sitefoot .wrap{width:100%;min-width:0}
+footer.sitefoot .wrap>span{min-width:0;max-width:100%;overflow-wrap:anywhere}
+footer.sitefoot .wrap>span img{flex-shrink:0}
+@media(max-width:1360px){header.sitehdr .navlinks{display:none!important}}
+@media(max-width:520px){
+  header.sitehdr .wrap,footer.sitefoot .wrap{padding-left:14px;padding-right:14px}
+  header.sitehdr .wrap>a{min-width:0;overflow-wrap:anywhere}
+  header.sitehdr .wrap>a img{flex-shrink:0}
+  header.sitehdr .wr-soc{flex-shrink:0;gap:0}
+  header.sitehdr .wr-soc a{min-width:40px;padding:0 5px}
+  header.sitehdr .wrap{gap:8px!important}
+  header.sitehdr .brandname{white-space:normal!important}
+  header.sitehdr nav{flex-shrink:0}
+  footer.sitefoot .wrap>span{flex-basis:100%}
+  main,.wrap{min-width:0}
+  .hero2 .wrap,.ctas,.fgrid,.opts{grid-template-columns:minmax(0,1fr)}
+  .ctas .btn,.cta{max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;padding:12px 16px}
+  .phone{max-width:100%}
+  .card{padding:18px;min-width:0}
+  .fl,.fl input,.fl select,.fl textarea{min-width:0;max-width:100%}
+  form>*{min-width:0}
+  img,video{max-width:100%}
+  section [style*="grid-template-columns:repeat(auto-fit"]{grid-template-columns:minmax(0,1fr)!important}
+}
+</style>
+<style>.wr-buy-paused{border:0;opacity:.85;cursor:not-allowed;background:#475569}.wr-buy-paused:hover{background:#475569}.wr-buy-paused:disabled{color:#fff}</style>
 </head>
 <body>
 <div style="width:100%">
@@ -61,7 +89,7 @@ footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14
 <span class="brandname" style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:19px;color:#fff;white-space:nowrap">WR Gestão Tech</span>
 </a>
 <nav style="display:flex;align-items:center;gap:28px">
-<span class="navlinks" style="display:flex;gap:28px"><a href="/">Home</a><a href="/#produtos">Produtos</a><a href="/#servicos">Serviços</a><a href="/#principios">Princípios</a><a href="/#dor">Conte sua dor</a><a href="/#sobre">Sobre</a><a href="/#contato">Contato</a></span>
+<span class="navlinks" style="display:flex;gap:28px"><a href="/">Home</a><a href="/#produtos">Produtos</a><a href="/#servicos">Serviços</a><a href="/#principios">Princípios</a><a href="/#dor">Conte sua dor</a><a href="/#sobre">Sobre</a><a href="/#contato">Contato</a><a href="/calculadora/">Calculadora</a><a href="/suporte/">Suporte</a></span>
 <a href="/rotina/" class="btn btn-green hdr-cta" style="min-height:42px;font-size:15px;padding:0 18px;white-space:nowrap">WR Rotina+</a>
 </nav>
 </div>
@@ -74,11 +102,11 @@ footer.sitefoot{background:var(--navy);color:#94A3B8;padding:32px 0;font-size:14
 <h1 style="margin:0 0 20px;font-size:56px;line-height:1.05;color:#fff">Descubra em 30 segundos quais clientes pararam de comprar.</h1>
 <p style="margin:0 0 32px;font-size:19px;line-height:1.6;color:#CBD5E1">Importe a planilha de vendas do seu ERP e o RadarClientes mostra quem está esfriando, quanto de receita está em jogo e quem seu time deve ligar primeiro, com mensagem de WhatsApp pronta.</p>
 <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
-<a href="https://pay.kiwify.com.br/4JQ9X0G" class="cta">Quero meu RadarClientes</a>
+<button type="button" class="cta wr-buy-paused" disabled>Compra temporariamente indisponível</button>
 <a href="https://wrgestao.com/radarclientes/teste.html" target="_blank" rel="noopener" class="cta" style="background:transparent;border:2px solid #3B82F6;color:#fff">Diagnóstico grátis da sua carteira</a>
 <span style="color:#94A3B8;font-size:15px">R$ 147 uma vez · 12x no cartão · 🛡️ Garantia de 7 dias</span>
 </div>
-<p style="margin:24px 0 0;color:#94A3B8;font-size:14px">100% offline · Sem mensalidade · Funciona com Excel ou CSV de qualquer ERP</p>
+<p style="margin:24px 0 0;color:#94A3B8;font-size:14px">Análise local offline · Compra e emissão da licença online · Sem mensalidade · Funciona com Excel ou CSV de qualquer ERP</p>
 <p style="margin:10px 0 0;font-size:14px"><a href="Planilha_Modelo_RadarClientes.xlsx" download style="color:#86EFAC;font-weight:600">Baixar planilha modelo grátis</a> <span style="color:#475569">·</span> <a href="como-usar.html" style="color:#93C5FD;font-weight:600">Como usar em 6 passos</a></p>
 <p style="margin:12px 0 0"><a href="#sintegra" style="display:inline-block;padding:6px 14px;border-radius:999px;background:#1E3A8A;color:#BFDBFE;font-size:13px;font-weight:600;text-decoration:none">Novo: Consulta CNPJ + SINTEGRA (Inscrição Estadual)</a></p>
 </div>
@@ -252,11 +280,11 @@ document.getElementById('depoimentos').hidden = false;
 </div>
 <ul style="margin:0 0 28px;padding-left:20px;line-height:1.9;color:#334155">
 <li>Acesso imediato após a compra</li>
-<li>Funciona offline, no Windows ou Mac</li>
+<li>Análise local offline após emissão da licença (online), no Windows ou Mac</li>
 <li>Sem mensalidade e sem limite de clientes</li>
 <li>Guia "Como Usar" e carteira de demonstração inclusos</li>
 </ul>
-<a href="https://pay.kiwify.com.br/4JQ9X0G" class="cta" style="width:100%;box-sizing:border-box">Comprar agora</a>
+<button type="button" class="cta wr-buy-paused" disabled style="width:100%;box-sizing:border-box">Compra temporariamente indisponível</button>
 <div style="margin:16px 0 0;display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:12px;background:#F0FDF4;border:1px solid #BBF7D0">
 <span style="font-size:26px;line-height:1">🛡️</span>
 <p style="margin:0;font-size:14px;line-height:1.5;color:#166534"><strong>Garantia de 7 dias.</strong> Use com a sua carteira de verdade. Se não servir para você, peça o reembolso pela Kiwify e recebe 100% de volta.</p>
@@ -284,7 +312,7 @@ document.getElementById('depoimentos').hidden = false;
 <div style="max-width:760px;margin:0 auto">
 <h2 style="margin:0 0 16px;font-size:44px;color:#fff">Pare de perder cliente em silêncio.</h2>
 <p style="margin:0 0 32px;font-size:18px;color:#CBD5E1">Comece hoje a recuperar a receita que está escapando da sua carteira.</p>
-<a href="https://pay.kiwify.com.br/4JQ9X0G" class="cta">Quero meu RadarClientes por R$ 147</a>
+<button type="button" class="cta wr-buy-paused" disabled>Compra temporariamente indisponível</button>
 <p style="margin:20px 0 0"><a href="https://wrgestao.com/radarclientes/teste.html" target="_blank" rel="noopener" style="color:#93C5FD;font-weight:600">Ainda em dúvida? Faça o diagnóstico gratuito da sua carteira: 10 minutos com seus próprios dados.</a></p>
 <p style="margin:12px 0 0;color:#94A3B8;font-size:15px">Tem outra dor na gestão que nenhum sistema resolve? <a href="https://wrgestao.com/#dor" style="color:#86EFAC;font-weight:600">Conte pra gente</a>.</p>
 </div>
@@ -293,12 +321,13 @@ document.getElementById('depoimentos').hidden = false;
 <footer class="sitefoot">
 <div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px">
 <span style="display:flex;align-items:center;gap:10px"><img src="/assets/wr-mono-branco.png" alt="" width="45" height="24" style="height:24px;width:auto"> © 2026 WR Gestão Tech · Do domínio ao resultado.</span>
-<span><a href="/rotina/" style="color:#CBD5E1">WR Rotina+</a> · <a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="/privacidade/" style="color:#CBD5E1">Política de Privacidade</a> · <a href="mailto:contato@wrgestao.com" style="color:#CBD5E1">contato@wrgestao.com</a> · <a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" style="color:#CBD5E1">WhatsApp (19) 98129-2312</a> · <a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">Instagram @wrgestaotech</a> · <a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">LinkedIn</a></span>
+<span><a href="/rotina/" style="color:#CBD5E1">WR Rotina+</a> · <a href="/radarclientes/" style="color:#CBD5E1">RadarClientes PRO</a> · <a href="/calculadora/" style="color:#CBD5E1">Calculadora</a> · <a href="/suporte/" style="color:#CBD5E1">Suporte</a> · <a href="/termos.html" style="color:#CBD5E1">Termos de Uso</a> · <a href="/privacidade/" style="color:#CBD5E1">Política de Privacidade</a> · <a href="mailto:contato@wrgestao.com" style="color:#CBD5E1">contato@wrgestao.com</a> · <a href="https://wa.me/5519981292312?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20WR%20Gest%C3%A3o%20Tech%20e%20gostaria%20de%20conversar." target="_blank" rel="noopener" style="color:#CBD5E1">WhatsApp (19) 98129-2312</a> · <a href="https://www.instagram.com/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">Instagram @wrgestaotech</a> · <a href="https://linktr.ee/wrgestaotech" target="_blank" rel="noopener" style="color:#CBD5E1">Linktree</a> · <a href="https://www.linkedin.com/company/wrgestaotech/" target="_blank" rel="noopener" style="color:#CBD5E1">LinkedIn</a></span>
 </div>
 <div class="wrap"><p style="margin:12px 0 0;font-size:12px;color:#64748B">Este site registra estatísticas anônimas de visitas e cliques para melhorar a experiência. Nenhum dado de vendas sai do seu computador.</p></div>
 </footer>
 
 </div>
 <script src="https://wrgestao.com/assets/track.js" defer></script>
+<script src="https://wrgestao.com/assets/menu.js" defer></script>
 </body>
 </html>
