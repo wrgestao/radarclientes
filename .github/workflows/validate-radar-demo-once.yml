@@ -36,9 +36,9 @@ jobs:
               for width,height in ((320,568),(375,812),(390,844),(430,932),(1280,800)):
                 c=b.new_context(viewport={"width":width,"height":height},is_mobile=width<600,has_touch=width<600,service_workers="block")
                 # No customer records, checkout, tracker calls or external sites.
-                c.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+                c.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base) and not r.request.url.endswith("demo.mp4") else r.abort())
                 pg=c.new_page()
-                pg.goto(base+"index.html")
+                pg.goto(base+"index.html",wait_until="domcontentloaded")
                 pg.locator("a.rd-demo-jump").click()
                 pg.wait_for_timeout(200)
                 assert pg.url.endswith("#demo-interativa"),(engine,width,"anchor")
