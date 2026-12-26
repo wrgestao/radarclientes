@@ -1,0 +1,63 @@
+name: Validate Radar demo (one-time branch)
+on:
+  push:
+    branches: ['review/radar-demo-interativa-20261225']
+permissions:
+  contents: read
+jobs:
+  responsive-demo:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install test browsers
+        run: |
+          python3 -m pip install --disable-pip-version-check playwright==1.51.0
+          python3 -m playwright install --with-deps chromium webkit
+      - name: Validate demo with synthetic data only
+        run: |
+          python3 - <<'PY'
+          import threading
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          page_source = Path("index.html").read_text(encoding="utf8")
+          assert page_source.count('id="demo-interativa"') == 1
+          assert page_source.count('data-demo-choice=') == 3
+          assert page_source.count("https://pay.kiwify.com.br/4JQ9X0G") == 3
+          server=ThreadingHTTPServer(("127.0.0.1",0),SimpleHTTPRequestHandler)
+          port=server.server_port
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          base=f"http://127.0.0.1:{port}/"
+          cases=(("prioridade","Prioridade: entrar em contato."),("aguardar","Acompanhar o pedido"),("normal","Sem urgência."))
+          with sync_playwright() as p:
+            for engine in ("chromium","webkit"):
+              b=getattr(p,engine).launch()
+              for width,height in ((320,568),(375,812),(390,844),(430,932),(1280,800)):
+                c=b.new_context(viewport={"width":width,"height":height},is_mobile=width<600,has_touch=width<600,service_workers="block")
+                # No customer records, checkout, tracker calls or external sites.
+                c.route("**/*",lambda r:r.continue_() if r.request.url.startswith(base) else r.abort())
+                pg=c.new_page()
+                pg.goto(base+"index.html")
+                pg.locator("a.rd-demo-jump").click()
+                pg.wait_for_timeout(200)
+                assert pg.url.endswith("#demo-interativa"),(engine,width,"anchor")
+                assert pg.locator("#demo-interativa").count()==1
+                assert pg.locator("#demo-interativa form, #demo-interativa input, #demo-interativa script").count()==0
+                for choice,answer in cases:
+                  d=pg.locator(f'details[data-demo-choice="{choice}"]')
+                  assert not d.locator(".rd-demo-answer").is_visible()
+                  d.locator("summary").click()
+                  assert d.locator(".rd-demo-answer").is_visible()
+                  assert answer in d.locator(".rd-demo-answer").inner_text()
+                  d.locator("summary").click()
+                  assert not d.locator(".rd-demo-answer").is_visible()
+                # The new component and anchor must remain on-screen at every width.
+                bad=pg.locator("#demo-interativa, #demo-interativa *:visible, .rd-demo-jump").evaluate_all("""els=>els.filter(e=>{const r=e.getBoundingClientRect();return r.width>0&&(r.left < -1 || r.right > innerWidth+1)}).map(e=>[e.className,e.getBoundingClientRect().right])""")
+                assert not bad,(engine,width,bad)
+                assert pg.locator(".rd-demo-cta").get_attribute("href")=="https://wrgestao.com/radarclientes/teste.html"
+                print(f"PASS {engine} {width}px: 3 decisions, anchor, no signup, bounds and CTA",flush=True)
+                c.close()
+              b.close()
+          server.shutdown()
+          PY
