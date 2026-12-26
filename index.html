@@ -77,6 +77,41 @@ footer.sitefoot .wrap>span img{flex-shrink:0}
 }
 </style>
 
+<style>
+/* WR Radar: fictional interactive preview; no collection, scripts or external calls. */
+.rd-demo{background:#eef2ff;padding:clamp(36px,6vw,72px) 16px;scroll-margin-top:90px}
+.rd-demo *{box-sizing:border-box}
+.rd-demo-wrap{max-width:1160px;margin:auto}
+.rd-demo-kicker{display:inline-flex;margin:0 0 12px;padding:6px 12px;border:1px solid #bfdbfe;border-radius:999px;background:white;color:#1d4ed8;font-size:13px;font-weight:700}
+.rd-demo h2{margin:0 0 12px;font-size:clamp(28px,4vw,44px)!important;line-height:1.13;color:#0f172a;max-width:760px}
+.rd-demo-intro{margin:0 0 24px;max-width:740px;color:#334155;font-size:17px;line-height:1.6}
+.rd-demo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.rd-demo-card{min-width:0;background:white;border:1px solid #cbd5e1;border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #0f172a0d}
+.rd-demo-card[open]{border-color:#2563eb;box-shadow:0 0 0 2px #bfdbfe}
+.rd-demo-card summary{display:block;cursor:pointer;list-style:none;padding:20px;min-height:44px;color:#0f172a}
+.rd-demo-card summary::-webkit-details-marker{display:none}
+.rd-demo-card summary:focus-visible,.rd-demo-cta:focus-visible,.rd-demo-jump:focus-visible{outline:3px solid #2563eb;outline-offset:-4px}
+.rd-demo-label{display:block;color:#475569;font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.rd-demo-name{display:block;margin:5px 0 18px;font-size:20px;line-height:1.2;font-weight:800;overflow-wrap:anywhere}
+.rd-demo-facts{display:grid;gap:10px;margin:0 0 16px}
+.rd-demo-fact{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1px solid #e2e8f0;padding-bottom:8px;color:#475569;font-size:14px}
+.rd-demo-fact strong{color:#0f172a;text-align:right;white-space:normal}
+.rd-demo-prompt{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#1d4ed8;font-weight:750;font-size:15px}
+.rd-demo-prompt::after{content:"+";font-size:24px;line-height:1}.rd-demo-card[open] .rd-demo-prompt::after{content:"−"}
+.rd-demo-answer{margin:0 16px 16px;padding:15px;border-radius:12px;background:#f1f5f9;color:#334155;line-height:1.5;font-size:15px}
+.rd-demo-answer b{display:block;font-size:16px;margin-bottom:6px;color:#0f172a}
+.rd-demo-answer.rd-priority{background:#fff1f2;color:#881337;border:1px solid #fecdd3}
+.rd-demo-answer.rd-wait{background:#fffbeb;color:#78350f;border:1px solid #fde68a}
+.rd-demo-answer.rd-normal{background:#f0fdf4;color:#14532d;border:1px solid #bbf7d0}
+.rd-demo-next{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;margin-top:24px;padding:20px;border-radius:16px;background:#0f172a;color:white}
+.rd-demo-next div{flex:1 1 300px;min-width:0}.rd-demo-next strong{display:block;font-size:20px;line-height:1.3;margin-bottom:7px}
+.rd-demo-next p{margin:0;color:#cbd5e1;font-size:15px;line-height:1.55}
+.rd-demo-cta{display:inline-flex;justify-content:center;align-items:center;min-height:48px;padding:12px 22px;border-radius:10px;background:#15803d;color:white!important;font-size:16px;font-weight:750;text-decoration:none;text-align:center;max-width:100%}
+.rd-demo-cta:hover,.rd-demo-jump:hover{background:#166534!important;color:white!important}
+.rd-demo-jump{background:#15803d!important;color:white!important;text-align:center}.rd-demo-note{margin:13px 0 0;color:#475569;font-size:13px;line-height:1.5}
+@media(max-width:760px){.rd-demo-grid{grid-template-columns:minmax(0,1fr)}.rd-demo-card summary,.rd-demo-next{padding:16px}.rd-demo-cta{width:100%}.rd-demo-name{font-size:19px}.rd-demo-jump{max-width:100%;white-space:normal}}
+@media(prefers-reduced-motion:no-preference){.rd-demo-card{transition:border-color .15s,box-shadow .15s}}
+</style>
 </head>
 <body>
 <div style="width:100%">
@@ -102,6 +137,7 @@ footer.sitefoot .wrap>span img{flex-shrink:0}
 <h1 style="margin:0 0 20px;font-size:56px;line-height:1.05;color:#fff">Descubra em 30 segundos quais clientes pararam de comprar.</h1>
 <p style="margin:0 0 32px;font-size:19px;line-height:1.6;color:#CBD5E1">Importe a planilha de vendas do seu ERP e o RadarClientes mostra quem está esfriando, quanto de receita está em jogo e quem seu time deve ligar primeiro, com mensagem de WhatsApp pronta.</p>
 <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:center">
+<a href="#demo-interativa" class="cta rd-demo-jump">Experimentar sem cadastro</a>
 <a href="https://pay.kiwify.com.br/4JQ9X0G" target="_blank" rel="noopener" class="cta">Comprar — R$ 147,00 vitalício</a>
 <a href="https://wrgestao.com/radarclientes/teste.html" target="_blank" rel="noopener" class="cta" style="background:transparent;border:2px solid #3B82F6;color:#fff">Diagnóstico grátis da sua carteira</a>
 <span style="color:#94A3B8;font-size:15px">R$ 147 uma vez · 12x no cartão · 🛡️ Garantia de 7 dias</span>
@@ -117,6 +153,23 @@ footer.sitefoot .wrap>span img{flex-shrink:0}
 </div>
 </div>
 </section>
+
+<!-- DEMO INTERATIVA WR — exemplos fictícios, sem cadastro. -->
+<section class="rd-demo" id="demo-interativa" aria-labelledby="rd-demo-title">
+<div class="rd-demo-wrap"><p class="rd-demo-kicker">EXPERIMENTE AGORA · 60 SEGUNDOS</p>
+<h2 id="rd-demo-title">Qual cliente você chamaria primeiro?</h2>
+<p class="rd-demo-intro">Imagine uma distribuidora de limpeza e descartáveis. Três compradores têm comportamentos diferentes. Escolha um cliente e veja a decisão sugerida pelo Radar.</p>
+<div class="rd-demo-grid"><details class="rd-demo-card" data-demo-choice="prioridade">
+<summary><span class="rd-demo-label">Cliente A · Mercado</span><span class="rd-demo-name">65 dias sem comprar</span><span class="rd-demo-facts"><span class="rd-demo-fact">Ciclo habitual <strong>30 dias</strong></span><span class="rd-demo-fact">Última compra <strong>65 dias atrás</strong></span><span class="rd-demo-fact">Pedido em aberto <strong>Não</strong></span></span><span class="rd-demo-prompt">Ver decisão do Radar</span></summary>
+<div class="rd-demo-answer rd-priority"><b>Prioridade: entrar em contato.</b>A recompra está 35 dias além do ciclo habitual. Vale entender o motivo do atraso e oferecer reposição, sem presumir que o cliente foi perdido.</div></details>
+<details class="rd-demo-card" data-demo-choice="aguardar">
+<summary><span class="rd-demo-label">Cliente B · Restaurante</span><span class="rd-demo-name">20 dias sem comprar</span><span class="rd-demo-facts"><span class="rd-demo-fact">Ciclo habitual <strong>15 dias</strong></span><span class="rd-demo-fact">Última compra <strong>20 dias atrás</strong></span><span class="rd-demo-fact">Pedido em aberto <strong>Sim</strong></span></span><span class="rd-demo-prompt">Ver decisão do Radar</span></summary>
+<div class="rd-demo-answer rd-wait"><b>Acompanhar o pedido, sem nova prospecção.</b>Embora o ciclo esteja atrasado, há um pedido em aberto. Confira o status antes de abordar novamente.</div></details>
+<details class="rd-demo-card" data-demo-choice="normal">
+<summary><span class="rd-demo-label">Cliente C · Revenda</span><span class="rd-demo-name">18 dias sem comprar</span><span class="rd-demo-facts"><span class="rd-demo-fact">Ciclo habitual <strong>30 dias</strong></span><span class="rd-demo-fact">Última compra <strong>18 dias atrás</strong></span><span class="rd-demo-fact">Pedido em aberto <strong>Não</strong></span></span><span class="rd-demo-prompt">Ver decisão do Radar</span></summary>
+<div class="rd-demo-answer rd-normal"><b>Sem urgência.</b>A última compra ainda está dentro do ciclo esperado. Reserve o esforço comercial para quem realmente precisa de atenção.</div></details></div>
+<div class="rd-demo-next"><div><strong>E se esses fossem os seus clientes?</strong><p>Veja a análise na sua própria planilha com o diagnóstico gratuito de 10 minutos. Licença completa por R$ 147,00, pagamento único.</p></div><a class="rd-demo-cta" href="https://wrgestao.com/radarclientes/teste.html">Fazer meu diagnóstico grátis</a></div>
+<p class="rd-demo-note">Exemplo inteiramente fictício e simplificado: não exige cadastro, não recebe sua planilha e não representa resultado garantido. O diagnóstico real é uma etapa separada.</p></div></section>
 
 <section style="padding:88px 24px;background:#F8FAFC">
 <div style="max-width:1160px;margin:0 auto">
