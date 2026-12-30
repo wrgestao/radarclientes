@@ -7,7 +7,7 @@ R = pathlib.Path(__file__).resolve().parent.parent
 S = pathlib.Path(os.environ["SITE"]).resolve()
 AXE = pathlib.Path(os.environ["AXE"]).read_text()
 fail = []
-expect_checkout = os.environ.get("EXPECT_CHECKOUT","")
+expect_checkout = "https://pay.kiwify.com.br/4JQ9X0G"
 def check(c, n):
     if not c: fail.append(n)
 def local(path):
@@ -47,7 +47,12 @@ async def main():
             check(await g.locator("#preco-valor").inner_text()=="R$ 97,00",f"{w}: final price")
             checkout=await g.locator("#checkout-cta").get_attribute("href")
             links=await g.locator("a[href]").evaluate_all("e=>e.map(a=>a.getAttribute('href'))")
-            check(checkout==(expect_checkout or "/#contato"),f"{w}: checkout gate")
+            check(checkout==expect_checkout,f"{w}: checkout validado")
+            check(await g.locator("#checkout-cta").inner_text()=="Comprar na Kiwify",f"{w}: CTA")
+            check("manualmente" in await g.locator("#checkout-status").inner_text(),f"{w}: emissão manual")
+            check(await g.locator('meta[name="robots"][content*="noindex"]').count()==0,f"{w}: landing indexável")
+            check(await g.locator('link[rel="canonical"]').get_attribute("href")=="https://wrgestao.com/radarclientes/",f"{w}: canonical")
+            check(links.count(expect_checkout)==1,f"{w}: checkout único")
             check(not [h for h in links if "kiwify" in h and h!=expect_checkout],f"{w}: checkout bypass")
             check(not any("teste.html" in h or "#dor" in h for h in links),f"{w}: paused trial/legacy links")
             for target in ("/","/termos.html","/privacidade/","/radarclientes/como-usar.html","/radarclientes/Planilha_Modelo_RadarClientes.xlsx"):
