@@ -1,0 +1,12 @@
+import w from './comprar.js';
+import assert from 'node:assert';
+const env = { FORNECEDOR_RAZAO: 'FORNECEDOR <FICTICIO>', FORNECEDOR_ENDERECO: 'Rua Exemplo, 0' };
+const get = (e, p = '/', method = 'GET') => w.fetch(new Request('https://comprar.wrgestao.com' + p, { method }), e);
+let r = await get(env), t = await r.text();
+assert.equal(r.status, 200);
+assert.ok(t.indexOf('Rua Exemplo') < t.indexOf('pay.kiwify.com.br/4JQ9X0G'), 'fornecedor antes do checkout');
+assert.ok(t.includes('&#60;FICTICIO&#62;') && !t.includes('<FICTICIO>'), 'escape');
+assert.match(r.headers.get('x-robots-tag'), /noindex/); assert.equal(r.headers.get('cache-control'), 'no-store');
+r = await get({}); assert.equal(r.status, 503); assert.ok(!(await r.text()).includes('pay.kiwify'), 'sem dados não vende');
+assert.equal((await get(env, '/x')).status, 404); assert.equal((await get(env, '/', 'POST')).status, 405);
+console.log('comprar: PASS');
