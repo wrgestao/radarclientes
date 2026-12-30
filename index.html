@@ -3,19 +3,139 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex,follow">
-<title>WR Gestão Tech | Pausa temporária</title>
-<meta name="description" content="O site institucional da WR Gestão Tech está temporariamente indisponível.">
+<title>RadarClientes PRO | Reativação de clientes — WR Gestão Tech</title>
+<meta name="description" content="Importe vendas de Excel ou CSV e identifique clientes que merecem atenção. RadarClientes PRO, análise local e licença vitalícia.">
+<link rel="canonical" href="https://wrgestao.com/radarclientes/">
+<meta name="theme-color" content="#0F172A">
 <link rel="icon" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <style>
-:root{color-scheme:dark;--bg:#0f172a;--green:#16a34a;--white:#fff;--muted:#cbd5e1}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:2rem;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-main{width:100%;max-width:36rem;text-align:center;padding:2.5rem 1.25rem;border:1px solid #334155;border-radius:24px;background:#142036}
-img{width:100px;height:auto;max-width:100%;display:block;margin:0 auto 1.5rem}
-.status{color:#86efac;text-transform:uppercase;font-size:.75rem;font-weight:700;letter-spacing:.12em}
-h1{font-size:clamp(1.85rem,5vw,2.5rem);line-height:1.15;margin:.75rem 0}
-p{color:var(--muted);line-height:1.6;font-size:1rem;margin:0 auto 1rem;max-width:29rem}.brand{font-size:.85rem;margin-top:1.75rem;color:#94a3b8}
+:root{color-scheme:light;--navy:#0f172a;--ink:#172033;--muted:#475569;--green:#176837;--brand:#16a34a;--blue:#2563eb;--line:#dbe3ec;--light:#f5f8fa;--white:#fff;--radius:22px}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.6}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{line-height:1.14;letter-spacing:-.035em;color:var(--navy)}
+h1{font-size:clamp(2.1rem,4.5vw,3.6rem);font-weight:760;max-width:20ch}
+h2{font-size:clamp(1.85rem,3.4vw,2.6rem);font-weight:730}
+h3{font-size:1.17rem;letter-spacing:-.015em}
+a{color:var(--green);text-underline-offset:.2em}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:4px;border-radius:4px}
+img{display:block;max-width:100%}
+.wrap{max-width:1152px;padding-inline:clamp(1rem,4vw,2.5rem);margin-inline:auto}
+header{background:var(--navy);color:#fff}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:.85rem;padding-block:.7rem;min-height:78px}
+.brand{display:flex;align-items:center;gap:.55rem;color:white;text-decoration:none;font-size:1rem;font-weight:760;letter-spacing:-.01em;line-height:1.2}
+.brand img{width:48px;height:48px;object-fit:contain;flex-shrink:0}
+.brand-caption{display:block;font-size:.72rem;font-weight:400;color:#cbd5e1;margin-top:.25rem}
+.header-link{display:flex;align-items:center;justify-content:center;min-height:44px;color:white;border:1px solid #526077;border-radius:12px;padding:.6rem .8rem;text-decoration:none;font-size:.87rem;font-weight:700;text-align:center}
+.header-link:hover{background:#253450}
+.hero{padding-block:clamp(2.9rem,6vw,5rem);border-bottom:1px solid var(--line)}
+.hero-grid,.offer-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(1.5rem,4vw,3rem);align-items:center}
+.hero h1 span{color:var(--green)}
+.eyebrow{display:flex;align-items:center;gap:.6rem;color:var(--green);font-size:.8rem;font-weight:760;letter-spacing:.1em;text-transform:uppercase;margin-bottom:1rem}
+.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);flex-shrink:0}
+.lead{font-size:clamp(1.05rem,1.8vw,1.24rem);color:var(--muted);max-width:54ch;margin-block:1.05rem 1.3rem}
+.actions{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:.75rem 1rem;border-radius:12px;text-decoration:none;font-weight:750;line-height:1.35;text-align:center}
+.primary{background:var(--green);color:#fff}
+.primary:hover{background:#11512b}
+.secondary{border:1px solid var(--line);background:white;color:var(--ink)}
+.secondary:hover{background:var(--light)}
+.hero-note,.fine{font-size:.9rem;color:var(--muted);margin-top:1rem}
+.preview,.offer{padding:clamp(1.25rem,3vw,2rem);border-radius:var(--radius)}
+.preview{background:var(--navy);color:#dbe5f0}
+.preview h2{color:#fff;font-size:1.3rem}
+.preview-label{font-size:.78rem;color:#b6e6c7;font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.6rem}
+.preview-list{display:grid;gap:.65rem;padding:0;margin:1.2rem 0 0;list-style:none}
+.preview-list li{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding:.8rem;border:1px solid #3b4d64;background:#18263d;border-radius:12px}
+.preview-list b{color:white}
+.preview-list span{color:#dbe5f0;font-size:.88rem;text-align:right}
+.section{padding-block:clamp(3rem,6vw,4.6rem)}
+.alt{background:var(--light);border-block:1px solid var(--line)}
+.section-intro{max-width:64ch;margin-bottom:1.55rem}
+.section-intro p{margin-top:.75rem;color:var(--muted)}
+.cards,.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.card{border:1px solid var(--line);border-radius:16px;background:#fff;min-width:0;padding:1.2rem}
+.card p{color:var(--muted);margin-top:.7rem;overflow-wrap:anywhere}
+.demo-card{border:1px solid var(--line);border-radius:16px;background:#fff;min-width:0}
+.demo-card[open]{border-color:var(--blue)}
+.demo-card summary{cursor:pointer;padding:1.2rem;min-height:48px;color:var(--navy);font-weight:750}
+.demo-card summary span{display:block;color:var(--muted);margin-top:.45rem;font-size:.91rem;font-weight:400}
+.demo-card summary small{display:block;color:var(--green);margin-top:.7rem;font-size:.88rem;font-weight:700}
+.demo-answer{margin:0 1.2rem 1.2rem;padding:.8rem;border-radius:12px;background:var(--light);color:var(--muted)}
+.demo-answer strong{display:block;color:var(--navy);margin-bottom:.2rem}
+.step-num{display:inline-grid;place-items:center;background:#e5f4e9;color:var(--green);width:34px;height:34px;font-weight:760;border-radius:10px;margin-bottom:.7rem}
+.offer{background:#fff;border:1px solid var(--line)}
+.offer h3{font-size:1.35rem}
+.price{font-size:clamp(2.15rem,5vw,3rem);font-weight:800;line-height:1;color:var(--navy);margin-block:.9rem .45rem}
+.offer ul{padding-left:1.2rem;margin:1rem 0;color:var(--muted)}
+.offer li+li{margin-top:.5rem}
+.checkout-unavailable{padding:.8rem;border:1px solid var(--line);background:var(--light);border-radius:12px;font-size:.92rem;color:var(--muted);margin-top:1rem}
+.faq{max-width:800px;display:grid;gap:.65rem}
+.faq details{border:1px solid var(--line);border-radius:12px;padding:.25rem 1rem;min-width:0}
+.faq summary{cursor:pointer;min-height:44px;padding:.65rem 0;font-weight:720}
+.faq details p{color:var(--muted);padding:0 0 .85rem}
+footer{border-top:1px solid var(--line);padding-block:1.75rem;font-size:.85rem;color:var(--muted)}
+.footer-grid{display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.footer-grid p:first-child{font-weight:750;color:var(--navy)}
+footer nav{display:flex;gap:.1rem 1.05rem;flex-wrap:wrap;max-width:100%}
+footer nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:760px){.hero-grid,.offer-grid,.cards,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:390px){.actions>.button{flex:1 1 100%}.brand img{width:39px;height:39px}.brand-caption{display:none}.header-link{padding:.5rem;font-size:.8rem}.preview-list li{flex-wrap:wrap;gap:.2rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
-<body><main aria-labelledby="titulo"><img src="/assets/wr-mono-branco.png" alt="WR Gestão Tech"><span class="status">Pausa temporária</span><h1 id="titulo">Voltamos em breve.</h1><p>Nosso site está temporariamente indisponível. Obrigado pela compreensão.</p><p class="brand">WR Gestão Tech · Do domínio ao resultado.</p></main></body>
+<body>
+<header>
+ <div class="wrap header-inner">
+  <a class="brand" href="/" aria-label="WR Gestão Tech, início"><img src="/assets/wr-mono-branco.png" alt="" width="48" height="48"><span>WR Gestão Tech<span class="brand-caption">Do domínio ao resultado.</span></span></a>
+  <nav aria-label="Navegação principal"><a class="header-link" href="/">Site da WR</a></nav>
+ </div>
+</header>
+<main>
+ <section class="hero" aria-labelledby="titulo"><div class="wrap hero-grid">
+  <div><p class="eyebrow">RadarClientes PRO</p><h1 id="titulo">Descubra quem deixou de comprar. <span>Saiba por onde começar.</span></h1>
+  <p class="lead">Transforme uma planilha de vendas do seu ERP em uma carteira organizada por prioridade. Identifique clientes inativos, atraso na recompra e pedidos em aberto.</p>
+  <div class="actions"><a class="button primary" href="#demo-interativa">Experimentar sem cadastro</a><a class="button secondary" href="#preco">Conhecer a licença</a></div>
+  <p class="hero-note">Para comércios, distribuidores e equipes comerciais. Não exige trocar seu ERP.</p></div>
+  <aside class="preview" aria-label="Exemplo fictício de carteira">
+   <p class="preview-label">Exemplo ilustrativo</p><h2>Uma visão para decidir melhor</h2>
+   <ul class="preview-list"><li><b>Mercado A</b><span>Recompra atrasada</span></li><li><b>Restaurante B</b><span>Pedido em aberto</span></li><li><b>Revenda C</b><span>Dentro do ciclo</span></li></ul>
+   <p style="font-size:.85rem;margin-top:.9rem;color:#cbd5e1">Dados fictícios. A análise não prevê vendas futuras.</p>
+  </aside>
+ </div></section>
+ <section class="section alt" id="demo-interativa" aria-labelledby="demo-titulo"><div class="wrap">
+  <div class="section-intro"><p class="eyebrow">Experimente agora</p><h2 id="demo-titulo">Qual cliente você chamaria primeiro?</h2><p>Abra cada exemplo para ver uma decisão possível, com dados fictícios. A demonstração não recebe planilha nem exige cadastro.</p></div>
+  <div class="cards">
+   <details class="demo-card"><summary>Mercado A<span>65 dias sem comprar · ciclo habitual de 30 dias</span><small>Ver prioridade</small></summary><div class="demo-answer"><strong>Vale retomar o contato.</strong> A recompra está 35 dias além do ciclo habitual. Investigue o motivo do atraso antes de oferecer reposição.</div></details>
+   <details class="demo-card"><summary>Restaurante B<span>20 dias sem comprar · pedido em aberto</span><small>Ver prioridade</small></summary><div class="demo-answer"><strong>Acompanhe o pedido.</strong> Confira o status do pedido em aberto antes de iniciar outra abordagem.</div></details>
+   <details class="demo-card"><summary>Revenda C<span>18 dias sem comprar · ciclo habitual de 30 dias</span><small>Ver prioridade</small></summary><div class="demo-answer"><strong>Sem urgência.</strong> O intervalo ainda está dentro do ciclo esperado. Priorize outras oportunidades.</div></details>
+  </div><p class="fine">Exemplo simplificado de uso, não um resultado garantido do produto.</p>
+ </div></section>
+ <section class="section" aria-labelledby="recursos"><div class="wrap">
+  <div class="section-intro"><h2 id="recursos">O que o Radar ajuda a fazer</h2><p>Concentre seu esforço comercial na análise da carteira sem substituir o seu sistema de gestão.</p></div>
+  <div class="cards"><article class="card"><h3>Carteira priorizada</h3><p>Identifique clientes parados, organize a Curva ABC e considere pedidos em aberto.</p></article><article class="card"><h3>Histórico por cliente</h3><p>Use a ficha de cliente e os dados de vendas para planejar uma abordagem.</p></article><article class="card"><h3>Análise local</h3><p>Importe Excel ou CSV, filtre vendas e exporte resultados. As ações de contato são feitas por você.</p></article></div>
+ </div></section>
+ <section class="section alt" aria-labelledby="funciona"><div class="wrap">
+  <div class="section-intro"><h2 id="funciona">De uma planilha para uma visão comercial</h2></div>
+  <div class="steps"><article class="card"><span class="step-num">1</span><h3>Exporte seus dados</h3><p>Use o relatório de vendas do ERP com cliente, data e valor.</p></article><article class="card"><span class="step-num">2</span><h3>Importe e analise</h3><p>Abra o arquivo comercial RadarClientes PRO no computador, após emitir e ativar sua licença.</p></article><article class="card"><span class="step-num">3</span><h3>Organize as ações</h3><p>Revise a lista de prioridades e decida com quem conversar.</p></article></div>
+  <div class="actions" style="margin-top:1.2rem"><a class="button secondary" href="como-usar.html">Guia de uso</a><a class="button secondary" href="Planilha_Modelo_RadarClientes.xlsx" download>Baixar planilha modelo</a></div>
+ </div></section>
+ <section class="section" id="preco" aria-labelledby="oferta"><div class="wrap offer-grid">
+  <div><p class="eyebrow">Licença vitalícia</p><h2 id="oferta">Um pagamento, sem mensalidade.</h2><p class="lead">Análise local depois da ativação, com compra e emissão da licença online. Consultas externas e canais de contato precisam de internet.</p></div>
+  <article class="offer"><h3>RadarClientes PRO</h3><p class="price" id="preco-valor">R$ 97,00</p><p class="fine" style="margin-top:0">Pagamento único</p><ul><li>Licença individual vitalícia</li><li>Importação de Excel e CSV</li><li>30 dias de suporte incluídos</li></ul>
+  <!-- GATE DE COMPRA: ativar SOMENTE após validação Kiwify, emissão, entrega e preço. Checkout antigo confirmado indisponível em 30/12. -->
+  <p class="checkout-unavailable" id="checkout-status">A compra online está em validação. Se tiver dúvidas, fale com a WR.</p>
+  <a class="button primary" id="checkout-cta" href="/#contato" style="margin-top:.8rem">Falar com a WR</a>
+  </article>
+ </div></section>
+ <section class="section alt" aria-labelledby="faq-title"><div class="wrap">
+ <div class="section-intro"><h2 id="faq-title">Dúvidas frequentes</h2></div>
+ <div class="faq"><details><summary>O Radar substitui meu ERP ou CRM?</summary><p>Não. É uma ferramenta de análise da carteira com base nas suas exportações de vendas.</p></details><details><summary>Tenho que enviar as minhas planilhas?</summary><p>A análise da edição comercial acontece localmente. As planilhas não precisam ser enviadas à WR para a análise. A compra e a emissão da licença são online; ações e consultas externas precisam de conexão.</p></details><details><summary>Como funciona a licença?</summary><p>A licença é individual, associada ao e-mail da compra. Após confirmação da compra, a WR emite o código para ativação. O código é validado offline após ser recebido.</p></details></div>
+ </div></section>
+</main>
+<footer><div class="wrap footer-grid"><div><p>WR Gestão Tech</p><p>Paulínia/SP · Do domínio ao resultado.</p></div><nav aria-label="Links úteis"><a href="/">Início</a><a href="/#contato">Contato</a><a href="como-usar.html">Manual</a><a href="/termos.html">Termos</a><a href="/privacidade/">Privacidade</a><a href="mailto:contato@wrgestao.com">E-mail</a></nav></div></footer>
+<script src="https://wrgestao.com/assets/track.js?v=20261230c" defer></script>
+</body>
 </html>
