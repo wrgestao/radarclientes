@@ -1,9 +1,0 @@
-{
-  "name": "wr-comprar-radar",
-  "main": "comprar.js",
-  "compatibility_date": "2026-12-01",
-  "workers_dev": false,
-  "preview_urls": false,
-  "routes": [{ "pattern": "comprar.wrgestao.com", "custom_domain": true }],
-  "observability": { "enabled": false }
-}
